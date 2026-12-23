@@ -1,0 +1,96 @@
+# Gr8r Elements
+
+**Everything You Need to Create.** A product of Gr8r Studio.
+
+An icon library, editor and set of creative assets in one workspace. Next.js, React, TypeScript, Tailwind and PostgreSQL.
+
+## What is in it
+
+| Area | What works |
+| --- | --- |
+| Icons | 10,451 icons in 77 categories and 13 styles, 135,863 SVG assets. 943 are original drawings, 5,461 set a symbol inside an object, such as a tooth in a calendar, and 4,047 add a status to a drawing, such as a locked folder. |
+| Search | Names, meanings, typos and a sketch pad |
+| Studio | Layers, color, gradient, stroke, effects, presets, undo and redo |
+| Motion | Every icon has its own motion. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
+| Sound | Off by default. 309 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts` |
+| Libraries | Illustrations, avatars, 3D models with GLB export, components, palettes, marketing templates |
+| Email Studio | 50 templates, a drag and drop editor, brand kits, AI with your own key, an MCP server, export to HTML, MJML, ZIP, Figma and Framer, and campaigns through nine sending platforms. See `docs/email-studio.md` |
+| Accounts | Sign in, saved assets, collections, share links, API keys, plan limits enforced on the server |
+| Integrations | React package, REST API, MCP server, Figma plugin, Framer component, Webflow embeds |
+
+Every icon and style is drawn by one engine in `packages/core`. The site, the package, the plugins, the API and the MCP server all use it, so an icon looks the same everywhere.
+
+## Run it
+
+Needs Node 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Without `DATABASE_URL` the app uses an embedded Postgres stored in `.data`, so nothing else needs installing. Copy `.env.example` to `.env.local` to change settings.
+
+To try Pro features locally, create an account in the app, stop the server and run:
+
+```bash
+npm run plan -- you@example.com pro
+```
+
+## Review the icons
+
+```bash
+npm run qa
+```
+
+This starts the app and opens `/qa`, a review page for every icon. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 300 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
+
+`npm run batches` validates the library in batches of 250 and saves `ICON_BUILD_MANIFEST.json` after each one, so it resumes if stopped. `npm run near-duplicates` compares every icon with every other. `npm run audit` writes the counts to `ICON_AUDIT_REPORT.md`. Earlier findings are in `docs/qa-report.md`.
+
+`npm run validate:sounds` measures every sound file and `npm run validate:motion` checks every animation. Both write a JSON report beside this file. `npm run build:sound-review` builds a page where a person hears each sound and approves or rejects it. Save its results as `docs/sound-approvals.json` and run `npm run validate:sounds` again to record them.
+
+## Deployment
+
+Nothing deploys from this repository yet. `vercel.json` turns off automatic deployments, and the Vercel build runs `npm run release:check` first, which fails until a person has approved every sound. GitHub runs the checks in `.github/workflows/ci.yml` on each push and publishes nothing. The steps to go live are in `DEPLOYMENT_REPORT.md`.
+
+## Go live
+
+These steps need accounts or keys that belong to you.
+
+1. **Database.** Create a PostgreSQL database and set `DATABASE_URL`. Run `npm run ingest` once. It creates the tables, validates every icon and loads the library. The embedded database is for development only.
+2. **Address.** Set `APP_URL` to the public address. Share links, docs and Stripe redirects use it.
+3. **Payments.** Create a monthly price in Stripe and set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET`. Point a webhook at `/api/billing/webhook` with `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. Until all three are set, checkout says payments are not connected. The price shown in the app is in `lib/plans.ts`.
+4. **npm.** `packages/icons` is ready to publish. You need to own the `@gr8rstudio` scope, or change the name.
+5. **Figma Community.** Replace the `id` in `plugins/figma/manifest.json` with the one Figma gives you, then publish from the desktop app.
+6. **Password reset and inquiry email.** Neither sends email. Inquiries are stored in the `inquiries` table. Connect a mail provider before launch.
+7. **More than one server.** Rate limits are counted in memory per process. Move them to a shared store if you run several.
+8. **Email Studio.** Set `CREDENTIALS_KEY` (create one with `openssl rand -base64 32`), or connections stay off. Send a test through every platform you plan to use, because the adapters have only run against local stand-ins.
+9. **License.** `packages/icons/LICENSE.md` is a placeholder. Decide the terms before you publish or sell.
+
+## Test
+
+```bash
+npm test
+```
+
+```bash
+npm run build && npm run test:e2e
+```
+
+The end-to-end tests start the production build with a throwaway database. They need Playwright with Chromium: `npm i -D playwright && npx playwright install chromium`.
+
+## Layout
+
+```
+app/                  Pages and API routes
+components/           UI by area: gallery, studio, motion, export, sound, pages
+lib/                  Client state, audio, export, server code, content
+packages/core         Icon data, renderer, motion, search, code generation
+packages/icons        @gr8rstudio/icons, built by npm run build:icons
+packages/mcp-server   MCP tools and the local stdio server
+plugins/figma         Figma plugin
+integrations/framer   Framer code component
+db/schema.sql         Tables
+scripts/              Builds and data loading
+docs/                 API, integrations and contributor notes
+```
