@@ -136,7 +136,7 @@ export function CopyPillDemo() {
   const [ok, flash] = useFlash();
   const key = 'gr8r_live_7Hq2…f91c';
   return (
-    <div className="g g-row" style={{ gap: 8, padding: '6px 6px 6px 14px', borderRadius: 999, background: '#fff', boxShadow: 'var(--gr8r-rest)' }}>
+    <div className="g g-row" style={{ gap: 8, padding: '6px 6px 6px 14px', borderRadius: 999, background: 'var(--g-plate)', boxShadow: 'var(--gr8r-rest)' }}>
       <span className="g-m" style={{ color: 'var(--gr8r-ink-2)' }}>{key}</span>
       <Pill size="sm" tone={ok ? 'on' : 'brand'} icon={ok ? 'check' : 'copy'} onClick={() => { navigator.clipboard?.writeText(key).catch(() => {}); flash(); }} aria-live="polite" style={{ minWidth: 86 }}>{ok ? 'Copied' : 'Copy'}</Pill>
     </div>

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { I } from '../../ui';
 import { Avatar } from '../avatar';
-import { Check, Pill, Switch, useTick } from './ui';
+import { Check, DotBar, Pill, Switch, useTick } from './ui';
 
 /** 31. Approval card: the agent asks before it acts, with the facts it will act on. */
 export function ApprovalCardDemo() {
@@ -56,7 +56,7 @@ export function PayApprovalDemo() {
           <Switch on={inc[sel]} label={`Include ${x.n}`} onChange={(v) => setInc(inc.map((o, k) => (k === sel ? v : o)))} />
         </div>
         <div className="g-row" style={{ alignItems: 'flex-end', gap: 6, height: 70 }}>
-          {x.hist.map((h, k) => <div key={k} className="g-col g-sp" style={{ alignItems: 'center', gap: 4 }}><i style={{ width: '100%', height: h * 52, borderRadius: 4, background: k === 5 ? (x.flag ? 'var(--gr8r-bad)' : 'var(--gr8r-brand)') : '#d9d9de', opacity: k === 5 ? 1 : 0.8 }} /><span className="g-xs">{['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Now'][k]}</span></div>)}
+          {x.hist.map((h, k) => <div key={k} className="g-col g-sp" style={{ alignItems: 'center', gap: 4 }}><span style={{ width: '100%', height: h * 52, display: 'block' }}><DotBar h={1} rows={Math.max(4, Math.round(h * 13))} color={k === 5 ? (x.flag ? 'var(--gr8r-bad)' : 'var(--gr8r-brand)') : 'var(--g-sand)'} on={k === 5} /></span><span className="g-xs">{['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Now'][k]}</span></div>)}
         </div>
         {x.flag && <div className="g-col" style={{ gap: 4, fontSize: 12.5 }}><span className="g-row" style={{ gap: 6 }}><I n="check" size={13} />Matches order 2044</span><span className="g-row g-bad" style={{ gap: 6 }}><I n="flag" size={13} />$430 more than last time</span></div>}
       </div>
@@ -122,7 +122,7 @@ export function PermissionDemo() {
   const sc = ['See your events', 'Create events', 'Delete events'];
   return (
     <div className="g g-card g-col" style={{ gap: 12 }}>
-      <div className="g-row"><span style={{ width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center', background: '#eaf1fe', color: 'var(--gr8r-brand)' }}><I n="calendar" size={17} /></span>
+      <div className="g-row"><span style={{ width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'var(--g-lit)', color: 'var(--gr8r-brand)' }}><I n="calendar" size={17} /></span>
         <div className="g-col g-sp" style={{ gap: 0 }}><span className="g-t">Scout wants your calendar</span><span className="g-s">To book the review with Peter</span></div></div>
       <div className="g-col" style={{ gap: 8 }}>
         {sc.map((s, k) => <label key={s} className="g-row" style={{ cursor: 'pointer' }}><Check on={scopes[k]} label={s} onClick={() => setScopes(scopes.map((v, j) => (j === k ? !v : v)))} /><span className="g-sp">{s}</span>{k === 2 && <span className="g-tag bad">Risky</span>}</label>)}

@@ -19,7 +19,7 @@ export function StatusCapsuleDemo() {
   const done = i === steps.length - 1;
   useTick(() => setI((v) => Math.min(v + 1, steps.length - 1)), 2200, !paused && !done);
   return (
-    <div className="g g-row" style={{ gap: 10, padding: '6px 6px 6px 8px', borderRadius: 999, background: '#fff', boxShadow: 'var(--gr8r-rest)', width: 'min(360px,100%)' }}>
+    <div className="g g-row" style={{ gap: 10, padding: '6px 6px 6px 8px', borderRadius: 999, background: 'var(--g-plate)', boxShadow: 'var(--gr8r-rest)', width: 'min(360px,100%)' }}>
       <Avatar name="Iris Lind" size={28} />
       <div className="g-col g-sp" style={{ gap: 0 }}>
         <span className="g-row" style={{ gap: 6, fontSize: 12.5, fontWeight: 560 }}>Scout <span className={`g-dot ${done ? 'ok' : paused ? 'warn' : 'live'}`} /></span>
@@ -185,7 +185,7 @@ export function SwitcherDemo() {
   const a = AGENTS[sel];
   return (
     <div ref={ref} className="g" style={{ position: 'relative', width: 'min(280px,100%)' }}>
-      <button type="button" className="g-row" aria-expanded={open} onClick={() => setOpen(!open)} style={{ width: '100%', padding: '8px 12px 8px 8px', borderRadius: 14, background: '#fff', boxShadow: open ? 'var(--gr8r-lift)' : 'var(--gr8r-rest)', transition: 'box-shadow .42s var(--gr8r-ease)' }}>
+      <button type="button" className="g-row" aria-expanded={open} onClick={() => setOpen(!open)} style={{ width: '100%', padding: '8px 12px 8px 8px', borderRadius: 14, background: 'var(--g-plate)', boxShadow: open ? 'var(--gr8r-lift)' : 'var(--gr8r-rest)', transition: 'box-shadow .42s var(--gr8r-ease)' }}>
         <Avatar name={a.who} size={30} />
         <span className="g-col g-sp" style={{ gap: 0, textAlign: 'left' }}><span style={{ fontWeight: 560 }}>{a.n}</span><span className="g-s g-ellip">{a.job}</span></span>
         <I n="chevron-down" size={14} />

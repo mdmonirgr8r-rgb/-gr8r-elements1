@@ -140,7 +140,7 @@ export function ContextMeterDemo() {
       <div className="g-row"><span className="g-t g-sp">Ask something about these files</span><span className={`g-s g-num ${used > cap * 0.8 ? 'g-warn' : ''}`}>{used}K of {cap}K</span></div>
       <div className="g-row" style={{ gap: 3, height: 8 }}>
         {on.map((k) => <i key={k} className="g-in" style={{ flex: pool[k][1], height: '100%', borderRadius: 4, background: pool[k][2] }} />)}
-        <i style={{ flex: cap - used, height: '100%', borderRadius: 4, background: 'repeating-linear-gradient(-45deg,#e4e4e8 0 2px,transparent 2px 5px)' }} />
+        <i style={{ flex: cap - used, height: '100%', borderRadius: 4, background: 'repeating-linear-gradient(-45deg,var(--g-rule) 0 2px,transparent 2px 5px)' }} />
       </div>
       <div className="g-row" style={{ flexWrap: 'wrap', gap: 6 }}>
         {pool.map(([n, t, c], k) => (
@@ -162,7 +162,7 @@ export function VoiceDemo() {
   useTick(() => setLv((l) => l.map((_, i) => (mute ? 0.08 : 0.15 + Math.abs(Math.sin(Date.now() / 300 + i / 2)) * 0.8 * (0.5 + ((i * 13) % 7) / 12)))), 120, on);
   return (
     <div className="g g-card g-col" style={{ alignItems: 'center', gap: 14, paddingTop: 22 }}>
-      <div className="g-row" style={{ gap: 2.5, height: 44 }} aria-hidden="true">{lv.map((v, i) => <i key={i} style={{ width: 3, height: `${Math.max(8, v * 100)}%`, borderRadius: 2, background: on ? '#1d1d1f' : '#c7c7cc', transition: 'height .12s' }} />)}</div>
+      <div className="g-row" style={{ gap: 2.5, height: 44 }} aria-hidden="true">{lv.map((v, i) => <i key={i} style={{ width: 3, height: `${Math.max(8, v * 100)}%`, borderRadius: 2, background: on ? '#1d1d1f' : 'var(--g-mute2)', transition: 'height .12s' }} />)}</div>
       <div className="g-col" style={{ alignItems: 'center', gap: 2 }}><span style={{ fontWeight: 560 }}>{!on ? 'Ended, 0:42' : mute ? 'Muted' : 'Listening'}</span><span className="g-s">Compare the prices of the last three years</span></div>
       <div className="g-row" style={{ gap: 12 }}>
         <Pill tone={mute ? 'on' : 'soft'} iconOnly icon="microphone" aria-label={mute ? 'Unmute' : 'Mute'} aria-pressed={mute} disabled={!on} onClick={() => setMute(!mute)} />
@@ -216,7 +216,7 @@ export function CodeAnswerDemo() {
       <div style={{ position: 'relative' }}>
         <div className="g-row" style={{ position: 'absolute', top: 8, right: 8, gap: 6 }}>
           <Seg size="sm" label="Language" value={l} onChange={setL} options={[['ts', 'TS'], ['py', 'Python'], ['sh', 'cURL']]} />
-          <button type="button" aria-label="Copy code" onClick={flash} style={{ color: '#c7c7cc' }}><I n={ok ? 'check' : 'copy'} size={14} /></button>
+          <button type="button" aria-label="Copy code" onClick={flash} style={{ color: 'var(--g-mute2)' }}><I n={ok ? 'check' : 'copy'} size={14} /></button>
         </div>
         <pre className="g-code" style={{ margin: 0, paddingTop: 44 }}>{code[l]}</pre>
       </div>

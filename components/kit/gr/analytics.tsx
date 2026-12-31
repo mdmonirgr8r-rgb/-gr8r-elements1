@@ -25,7 +25,7 @@ export function KpiDemo() {
         <path d={`M0 76 ${pts.map(([x, y]) => `L${x} ${y}`).join(' ')} L300 76Z`} fill="url(#g-kpi)" />
         <path d={pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')} fill="none" stroke="#1e6ef4" strokeWidth="1.6" strokeLinejoin="round" />
         {pts.map(([x], i) => <rect key={i} x={x - 150 / v.length} y="0" width={300 / v.length} height="76" fill="transparent" onMouseEnter={() => setHv(i)} />)}
-        <circle cx={pts[cur][0]} cy={pts[cur][1]} r="3.5" fill="#fff" stroke="#1e6ef4" strokeWidth="1.6" />
+        <circle cx={pts[cur][0]} cy={pts[cur][1]} r="3.5" fill="var(--g-plate)" stroke="#1e6ef4" strokeWidth="1.6" />
       </svg>
       <span className="g-xs">{hv !== null ? `${v.length - hv - 1} ${p === 'd7' ? 'days' : 'periods'} ago` : 'Point at the line for a day'}</span>
     </div>
@@ -45,7 +45,7 @@ export function DotBarsDemo() {
       <div className="g-row" style={{ alignItems: 'flex-end', gap: 6, height: 120 }} role="radiogroup" aria-label="Quarter">
         {q.map(([n, h], k) => (
           <button key={n} type="button" role="radio" aria-checked={sel === k} aria-label={`${n}, $${val(h)}M`} onClick={() => setSel(k)} className="g-col g-sp" style={{ height: '100%', gap: 6, justifyContent: 'flex-end' }}>
-            <span style={{ height: `${h * 88}%`, display: 'block' }}><DotBar h={1} rows={Math.max(6, Math.round(h * 26))} color={sel === k ? '#1e6ef4' : '#8e8e93'} on={sel === k} /></span>
+            <span style={{ height: `${h * 88}%`, display: 'block' }}><DotBar h={1} rows={Math.max(6, Math.round(h * 26))} color={sel === k ? 'var(--gr8r-brand)' : 'var(--g-sand)'} on={sel === k} /></span>
             <span className="g-xs" style={{ color: sel === k ? 'var(--gr8r-ink)' : undefined, fontWeight: sel === k ? 560 : 400, whiteSpace: 'nowrap' }}>{n}</span>
           </button>
         ))}
@@ -92,7 +92,7 @@ export function CostByModelDemo() {
         return (
           <button key={n} type="button" className="g-col" aria-pressed={sel === n} onClick={() => setSel(sel === n ? null : n)} style={{ gap: 4, textAlign: 'left' }}>
             <div className="g-row" style={{ fontSize: 12.5 }}><span className="g-sp">{n}</span><span className="g-num g-s">{by === 'cost' ? money(c) : k.toLocaleString('en-US')}</span></div>
-            <div className="g-bar" style={{ height: 8 }}><i style={{ width: `${(v / max) * 100}%`, background: sel && sel !== n ? '#c7c7cc' : undefined }} /></div>
+            <div className="g-bar" style={{ height: 8 }}><i style={{ width: `${(v / max) * 100}%`, background: sel && sel !== n ? 'var(--g-mute2)' : undefined }} /></div>
             {sel === n && <span className="g-xs g-in">{money(c)} over {k.toLocaleString('en-US')} calls, {(c / k * 100).toFixed(1)}¢ a call</span>}
           </button>
         );
@@ -220,7 +220,7 @@ export function CacheGaugeDemo() {
       <div className="g-row" style={{ width: '100%' }}><span className="g-s g-sp">Answered from the cache</span><span className="g-tag ok">${saved} saved</span></div>
       <div style={{ position: 'relative', width: 200, height: 112 }}>
         <svg viewBox="0 0 200 112" width="200" height="112" aria-hidden="true">
-          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#ececf0" strokeWidth="12" strokeLinecap="round" />
+          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--g-rule)" strokeWidth="12" strokeLinecap="round" />
           <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#7b61ff" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} style={{ transition: 'stroke-dashoffset .7s var(--gr8r-ease)' }} />
         </svg>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 6, textAlign: 'center' }}><span className="g-big">{pct}</span><span className="g-s">%</span></div>
