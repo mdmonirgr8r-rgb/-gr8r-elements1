@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 /* The Agentic Component Library brings its own names, all with g-, so it touches nothing else here. */
 @import '../packages/agentic/styles/gr8r.css';
-@import '../packages/agentic/styles/graphite.css';
 @theme {
   --font-sans: var(--font-geist-sans), Inter, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -70,3 +69,10 @@ dialog::backdrop { background: rgb(23 23 23 / .28); }
 
 /* Icons that left the viewport hold their frame until they return. So does everything while the grid is scrolling. */
 [data-still] svg *, [data-scrolling] svg * { animation-play-state: paused !important; }
+
+/* The AI UI agentic component library (components/graphite). The cards follow the theme of the site, or the one picked for a preview. */
+.dark { color-scheme: dark; }
+[data-scheme='light'] { color-scheme: light; }
+[data-scheme='dark'] { color-scheme: dark; }
+.g-lib[data-color='Red'] { --gx-brand: light-dark(#d3302b, #ff6f61); }
+.g-lib[data-color='Green'] { --gx-brand: light-dark(#5b780c, #a9c850); }

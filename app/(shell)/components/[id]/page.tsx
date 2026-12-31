@@ -1,16 +1,28 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { compositions } from '@/catalog/compositions';
-import { Detail, DetailHead, type DetailItem } from '@/components/gallery/detail';
-import { siteUrl } from '@/lib/server/site-url';
-import { byId, closure, installCommand, npmDependencies, registry, related, withPictures } from '@/lib/site/registry';
+import { Detail, DetailHead, type SourceFile } from '@/components/library-ui/detail';
+import { AGENTIC, bySlug } from '@/lib/content/agentic';
 
 type P = { params: Promise<{ id: string }> };
-export async function generateMetadata({ params }: P): Promise<Metadata> { const i = byId.get((await params).id); return i ? { title: i.name, description: i.description } : {}; }
-const CHECK: [string, RegExp][] = [['hover', /\bhover:/], ['keyboard focus', /focus-visible:|focus-within:/], ['pressed', /\bactive:|aria-pressed/], ['disabled', /disabled[:=}]/], ['loading', /loading/]];
+const DIR = path.join(process.cwd(), 'components/graphite');
+export const dynamicParams = false;
+export const generateStaticParams = () => AGENTIC.map((i) => ({ id: i.slug }));
+export async function generateMetadata({ params }: P): Promise<Metadata> { const i = bySlug.get((await params).id); return i ? { title: i.name, description: i.note } : {}; }
+
+/** The card's own file, then every file it imports, as they are copied. */
+function filesOf(component: string): SourceFile[] {
+  const out: SourceFile[] = [], seen = new Set<string>(), queue = [`${component}.tsx`];
+  while (queue.length) {
+    const name = queue.shift()!; if (seen.has(name)) continue; seen.add(name);
+    const code = readFileSync(path.join(DIR, name), 'utf8'); out.push({ name, code });
+    for (const m of code.matchAll(/(?:from|import)\s+"\.\/([^"]+)"/g)) { const n = m[1]; queue.push(n.endsWith('.css') ? n : ['kit'].includes(n) ? `${n}.tsx` : `${n}.ts`); }
+  }
+  return out;
+}
+
 export default async function Page({ params }: P) {
-  const i = byId.get((await params).id); if (!i) notFound();
-  const own = registry.files[i.path], src = own + (/gr8r\/button'/.test(own) ? registry.files['components/gr8r/button.tsx'] : ''), at = registry.items.indexOf(i), short = (x?: (typeof registry.items)[number]) => x && { id: x.id, name: x.name };
-  const site = await siteUrl(), item: DetailItem = { id: i.id, ref: `agentic-${i.id}`, name: i.name, module: i.module, category: registry.categories[i.category], description: i.description, aliases: i.aliases, states: i.states, code: Object.fromEntries(Object.entries(i.code).map(([k, c]) => [k, withPictures(c, site)])), props: i.props, notes: i.notes, command: installCommand(i.id, site), importLine: `import { ${i.exports.join(', ')} } from '@/components/gr8r/${i.source}';`, path: i.path, source: own, files: closure(i.source).map((u) => u.path), packages: npmDependencies(i.source).map((n) => `${n} ${registry.versions[n]}`), interactions: CHECK.filter(([, r]) => r.test(src)).map(([n]) => n), since: i.since, interaction: i.interaction, related: related(i).map((r) => ({ id: r.id, name: r.name, description: r.description })), screens: compositions.filter((c) => c.kind === 'screen' && registry.compositions[c.id]?.parts.includes(i.id)).slice(0, 5).map((c) => ({ id: c.id, name: c.name })), prev: short(registry.items[at - 1]), next: short(registry.items[at + 1]) };
-  return <><DetailHead item={item} /><Detail key={item.id} item={item} /></>;
+  const item = bySlug.get((await params).id); if (!item) notFound();
+  return <><DetailHead item={item} /><Detail key={item.id} item={item} files={filesOf(item.component)} /></>;
 }

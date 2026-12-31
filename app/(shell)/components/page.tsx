@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import { Gallery, Kinds } from '@/components/gallery/gallery';
+import { Gallery } from '@/components/library-ui/gallery';
 import { PageHead } from '@/components/ui';
 import { AGENTIC } from '@/lib/content/agentic';
-export const metadata = { title: 'Components', description: 'React components for AI agents: live, inspectable, and copied into your project as source.' };
-export default function Page() { return <><PageHead title="Components" note={`${AGENTIC.length} working React components for AI agents. Try them here, inspect every pixel, and take the source.`} /><div className="mb-1"><Kinds at="components" /></div><Suspense><Gallery /></Suspense></>; }
+export const metadata = { title: 'Components', description: 'AI UI agentic component library: live React cards for agents, workflows, settings and money, for the web and for phones.' };
+export default function Page() { return <><PageHead title="Components" note={`${AGENTIC.length} live React cards for AI agents, made for the web and for phones. Try them here, then take the source.`} /><Suspense><Gallery /></Suspense></>; }

@@ -10,6 +10,7 @@ import { PACK_MAP } from '@/lib/content/pack-icons';
 import { MODEL_MAP } from '@/lib/content/models';
 import { PALETTES } from '@/lib/content/palettes';
 import { AGENTIC } from '@/lib/content/agentic';
+import { Glyph } from '@/components/graphite/kit';
 import { SNIPPETS } from '@/lib/content/components';
 import { TEMPLATES } from '@/lib/content/templates';
 import type { Ref } from '@/lib/client/app';
@@ -27,7 +28,7 @@ export function resolve({ kind, id }: Ref, o: RenderOptions = {}): Resolved | nu
     case '3d': { const m = MODEL_MAP.get(id) ?? GLASS_MAP.get(id) ?? PACK_MAP.get(id); return m ? { name: m.name, type: GLASS_MAP.has(id) ? '3D glass icon' : PACK_MAP.has(id) ? '3D icon' : '3D asset', href: `/3d?open=${id}`, art: img(`/3d/${id}.webp`) } : null; }
     case 'motion': { const m = MOTION_MAP.get(id as never); return m ? { name: m.name, type: 'Motion', href: `/motion?preset=${id}`, art: <I n="planet" size={36} style="duotone" color="#F2553D" /> } : null; }
     case 'palette': { const p = PALETTES.find((x) => x.id === id); return p ? { name: p.name, type: 'Palette', href: `/design#${id}`, art: <span className="flex h-full w-full">{p.colors.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span> } : null; }
-    case 'component': { const a = AGENTIC.find((x) => x.id === id); if (a) return { name: a.name, type: 'Agentic component', href: `/components/${a.slug}`, art: <I n="component" size={36} style="duotone" color="#8C5BEE" /> }; const c = SNIPPETS.find((x) => x.id === id); return c ? { name: c.name, type: 'HTML piece, no longer in the library', href: '/components', art: <I n="component" size={36} style="duotone" color="#8C5BEE" /> } : null; }
+    case 'component': { const a = AGENTIC.find((x) => x.id === id); if (a) return { name: a.name, type: 'Agentic component', href: `/components/${a.slug}`, art: <span className="text-[#8C5BEE]"><Glyph name={a.icon} size={36} /></span> }; const c = SNIPPETS.find((x) => x.id === id); return c ? { name: c.name, type: 'HTML piece, no longer in the library', href: '/components', art: <I n="component" size={36} style="duotone" color="#8C5BEE" /> } : null; }
     case 'template': { const t = TEMPLATES.find((x) => x.id === id); return t ? { name: t.name, type: 'Template', href: `/graphics?open=${id}`, art: <I n="template" size={36} style="duotone" color="#F2553D" /> } : null; }
   }
 }
