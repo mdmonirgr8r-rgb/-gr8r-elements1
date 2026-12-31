@@ -1,9 +1,17 @@
-/** Stops a release until a person has approved every sound in use. Private Vercel previews may build without it, production may not. Run: npm run release:check */
+/**
+ * Runs before every Vercel build and says what is still open. Run: npm run release:check
+ * The owner asked on 29 December 2026 to release the site once the preview passes, and to get a list of sounds to listen to afterwards.
+ * So sounds that nobody has heard yet are reported and do not stop a release. A sound that a listener rejected still does.
+ */
 import { existsSync, readFileSync } from 'node:fs';
 import { GLYPHS, SOUND_STATES } from '../packages/core/src/index';
-if (process.env.VERCEL_ENV === 'preview') { console.log('Preview build. The sound review is checked before production only.'); process.exit(0); }
-const FILE = 'docs/sound-approvals.json', used = [...new Set([...GLYPHS.map((g) => g.sound), ...Object.values(SOUND_STATES).flatMap((s) => [s.on, s.off])])].sort();
-const said: Record<string, { verdict?: string | null }> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {}, open = used.filter((id) => said[id]?.verdict !== 'approved');
-if (GLYPHS.length < 10_000) { console.error(`Only ${GLYPHS.length} icons in the library.`); process.exit(1); }
-if (open.length) { console.error(`Release stopped. ${used.length - open.length} of ${used.length} sounds are approved by a listener. Waiting: ${open.slice(0, 12).join(', ')}${open.length > 12 ? ' and more' : ''}.`); process.exit(1); }
-console.log(`${GLYPHS.length} icons, all ${used.length} sounds approved by a listener.`);
+const e = process.env, live = e.VERCEL_ENV === 'production', FILE = 'docs/sound-approvals.json', stop = (why: string) => { console.error(`Release stopped. ${why}`); process.exit(1); };
+if (GLYPHS.length < 10_000) stop(`Only ${GLYPHS.length} icons in the library.`);
+if (!e.MONGODB_URI) console.warn(`WARNING: MONGODB_URI is not set${live ? ' for Production' : ''}. Accounts and saving are off on this deployment.`);
+else if (live && !e.CREDENTIALS_KEY) stop('Production has a database but no CREDENTIALS_KEY.');
+const used = [...new Set([...GLYPHS.map((g) => g.sound), ...Object.values(SOUND_STATES).flatMap((s) => [s.on, s.off])])].sort();
+const said: Record<string, { verdict?: string | null }> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {}, by = (v: string) => used.filter((id) => said[id]?.verdict === v), no = by('rejected'), yes = by('approved').length;
+if (no.length) stop(`A listener rejected ${no.length} sounds: ${no.join(', ')}.`);
+const lost = used.filter((id) => !existsSync(`public/sounds/hover/${id}.mp3`) || !existsSync(`public/sounds/hover/${id}.ogg`)); if (lost.length) stop(`Sound files are missing: ${lost.join(', ')}.`);
+if (yes < used.length) console.warn(`WARNING: ${yes} of ${used.length} sounds are approved by a listener. The others passed the measurements only.`);
+console.log(`${GLYPHS.length} icons, ${used.length} sounds, all files present.`);
