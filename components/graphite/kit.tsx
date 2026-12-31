@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { Sand, clamp, lerp, seeded, tones, type Layout, type SandOptions, type Tone } from "./sand";
+import { Sand, motionOf, clamp, lerp, seeded, tones, type Layout, type SandOptions, type Tone } from "./sand";
 import { ICONS, type IconName } from "./icons";
 import "./graphite.css";
 
@@ -88,7 +88,7 @@ export function River({ ribbons, grains, full, bed, rest, paused }: RiverProps) 
   useEffect(() => {
     const el = ref.current, ctx = el?.getContext("2d"), box = el?.parentElement;
     if (!el || !ctx || !box) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = motionOf(el).still;
     const r = seeded(9), sand = Array.from({ length: grains }, () => [r(), r(), r(), r()]);
     let colors = tones(el), mouse: Point | null = null, raf = 0, last = 0, clock = 3, w = 0, h = 0, seen = false, drive = 1, until = 0;
     let now: number[][] = [];

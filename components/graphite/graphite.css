@@ -36,7 +36,7 @@
   background: linear-gradient(var(--gx-top), var(--gx-bottom));
   box-shadow: 0 0 0 1px var(--gx-edge), inset 0 1px 0 var(--gx-shine), 0 1px 2px light-dark(rgb(20 20 40 / .03), transparent), 0 18px 40px -20px light-dark(rgb(20 20 40 / .08), rgb(0 0 0 / .6));
   color: var(--gx-ink);
-  font-family: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--gx-font, var(--font-geist-sans, "Geist")), ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
@@ -250,7 +250,7 @@
 .gx .gx-textbtn { height: 32px; padding: 0 13px; border-radius: 99px; background: var(--gx-chip); font-size: 13px; }
 
 /* Dashboard */
-.gx-dash { container-type: inline-size; color: var(--gx-ink); font-family: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums; }
+.gx-dash { container-type: inline-size; color: var(--gx-ink); font-family: var(--gx-font, var(--font-geist-sans, "Geist")), ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums; }
 .gx-dash > div { display: grid; grid-template-columns: 178px minmax(0, 1fr); min-height: 100%; background: light-dark(#ffffff, #161617); }
 .gx-dash nav { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; gap: 4px; align-self: start; padding: 20px 12px; }
 .gx-mark { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 0 18px 4px; border-radius: 10px; background: var(--gx-accent); color: light-dark(#fff, #101012); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); }
@@ -631,3 +631,6 @@
 
 .gx-say { flex: 1; align-content: center; padding: 8px 8px 7px; color: var(--gx-mute); font-size: 15px; line-height: 2; text-wrap: pretty; }
 .gx-say .gx-chip { margin: 0 1px; }
+
+/* A page can keep every card inside it still: data-gx-still on any parent. */
+[data-gx-still] .gx *, [data-gx-still] .gx *::before, [data-gx-still] .gx *::after { animation: none !important; transition-duration: 0s !important; }

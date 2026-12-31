@@ -74,5 +74,3 @@ dialog::backdrop { background: rgb(23 23 23 / .28); }
 .dark { color-scheme: dark; }
 [data-scheme='light'] { color-scheme: light; }
 [data-scheme='dark'] { color-scheme: dark; }
-.g-lib[data-color='Red'] { --gx-brand: light-dark(#d3302b, #ff6f61); }
-.g-lib[data-color='Green'] { --gx-brand: light-dark(#5b780c, #a9c850); }

@@ -2,9 +2,10 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { AGENTIC, CATEGORIES, CATEGORY_ICON, find, type Category, type LibraryItem } from '@/lib/content/agentic';
+import { CATEGORIES, CATEGORY_ICON, find, type Category, type LibraryItem } from '@/lib/content/agentic';
 import { CollectMenu, FavoriteButton } from '../library/marks';
-import { Icon, Thumb } from './live';
+import { DEFAULT_THEME } from '@/components/graphite/tokens';
+import { Icon, libraryTheme, Thumb } from './live';
 
 const KEYS = Object.keys(CATEGORIES) as Category[];
 const ABOUT: Record<Category, string> = {
@@ -20,6 +21,7 @@ export function Gallery() {
   const p = useSearchParams(), [q, setQ] = useState(p.get('q') ?? ''), [cat, setCat] = useState<Category | ''>(() => pick(p.get('group')));
   const asked = p.get('group'); useEffect(() => { setCat(pick(asked)); }, [asked]);
   useEffect(() => { const u = new URLSearchParams(Object.entries({ q, group: cat }).filter(([, v]) => v)); const next = `${location.pathname}${u.size ? `?${u}` : ''}`; if (next !== location.pathname + location.search) history.replaceState(null, '', next); }, [q, cat]);
+  const theme = libraryTheme.use(), branded = theme.name !== DEFAULT_THEME.name || theme.accent || theme.font !== 'geist' || theme.round !== 1 || theme.scheme !== 'auto';
   const found = useMemo(() => find(q), [q]), list = cat ? found.filter((i) => i.category === cat) : found, groups = q || cat ? null : KEYS;
   return (
     <>
@@ -33,6 +35,7 @@ export function Gallery() {
               </button>
             ))}
           </div>
+          {branded && <p className="flex items-center gap-2 text-xs text-muted sm:ml-auto"><span className="size-3 rounded-full" style={{ background: theme.accent ?? '#4059f2' }} />Shown in your theme{theme.name !== DEFAULT_THEME.name ? `, ${theme.name}` : ''}<button type="button" className="font-medium text-ink underline-offset-2 hover:underline" onClick={() => libraryTheme.reset()}>Back to Graphite</button></p>}
         </div>
       </div>
       <p role="status" className="sr-only">{list.length} {list.length === 1 ? 'component' : 'components'}</p>
@@ -59,10 +62,10 @@ function Grid({ items }: { items: LibraryItem[] }) {
 
 /** One target: the link covers the whole tile. Save and collect stand above it. */
 function Tile({ c }: { c: LibraryItem }) {
-  const href = `/components/${c.slug}`;
+  const scheme = libraryTheme.use().scheme, href = `/components/${c.slug}`;
   return (
     <article aria-label={c.name} className="group/card relative rounded-2xl">
-      <div className="relative h-[360px] overflow-clip rounded-2xl border border-hairline bg-subtle/60 transition-colors duration-200 group-hover/card:border-line-strong max-sm:h-[320px]">
+      <div data-scheme={scheme === 'auto' ? undefined : scheme} className="relative h-[360px] overflow-clip rounded-2xl border border-hairline bg-subtle/60 [&[data-scheme=dark]]:bg-[#141415] [&[data-scheme=light]]:bg-[#ececef] transition-colors duration-200 group-hover/card:border-line-strong max-sm:h-[320px]">
         <Thumb slug={c.slug} />
       </div>
       <div className="flex items-start gap-3 px-1 pt-3.5">

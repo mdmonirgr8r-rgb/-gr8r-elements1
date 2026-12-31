@@ -25,6 +25,7 @@
     "check:ink": "tsx scripts/check-ink.ts",
     "check:sizes": "tsx scripts/check-sizes.ts",
     "check:motion": "tsx scripts/check-motion.ts",
+    "check:graphite": "tsx scripts/check-graphite.ts",
     "progress": "tsx scripts/progress.ts",
     "fit-marks": "tsx scripts/fit-marks.ts",
     "batches": "tsx scripts/batches.ts",

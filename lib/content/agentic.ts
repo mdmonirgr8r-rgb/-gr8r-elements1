@@ -5,6 +5,8 @@ export const CATEGORIES = { agents: 'Agents', workflow: 'Workflow', settings: 'S
 export type Category = keyof typeof CATEGORIES;
 export const CATEGORY_ICON: Record<Category, IconName> = { agents: 'robot', workflow: 'flow-chart', settings: 'sliders', money: 'coins' };
 
+/** A number a person can change in the preview. `name` is the property it sets. */
+export interface Control { name: string; label: string; min: number; max: number; step: number; value: number; unit?: string }
 export interface Prop { name: string; type: string; value?: string; about: string }
 export interface Notes { responsive: string; a11y: string; motion: string; keys?: Record<string, string>; use: string }
 export interface LibraryItem {
@@ -26,6 +28,7 @@ export interface LibraryItem {
   /** The work it does is a demo, not tied to a real model or server. */
   simulated?: string;
   props: Prop[];
+  controls?: Control[];
   notes: Notes;
   words: string;
 }
@@ -50,6 +53,7 @@ const RAW: Raw[] = [
   {
     slug: 'approval', name: 'Approval', component: 'ApprovalCard', category: 'agents', icon: 'shield-check', sand: 'A little',
     note: 'An agent asks before it spends. Pick a payment to see what the agent checked and what you paid before, then hold to pay.',
+    controls: [{ name: 'balance', label: 'Balance', min: 6000, max: 40000, step: 100, value: 18600, unit: '$' }],
     props: [
       { name: 'payments', type: 'Payment[]', value: 'Three samples', about: 'Each has to, due, amount, past (the last five payments) and checks. A flag says why a person should look first, and flagged payments start switched off.' },
       { name: 'balance', type: 'number', value: '18600', about: 'Money in the account before paying, for the line Left after.' },
@@ -109,6 +113,7 @@ const RAW: Raw[] = [
   {
     slug: 'spending-limit', name: 'Spending limit', component: 'LimitCard', category: 'settings', icon: 'coins', sand: 'Full',
     note: 'A monthly spending limit for agents. Sand shows what is gone, what is safe and where the warning starts.',
+    controls: [{ name: 'spent', label: 'Spent', min: 0, max: 450, step: 1, value: 186, unit: '$' }, { name: 'today', label: 'Day of the month', min: 1, max: 31, step: 1, value: 14 }],
     props: [
       { name: 'spent', type: 'number', value: '186', about: 'Money used so far this month.' },
       { name: 'today', type: 'number', value: '14', about: 'Day of the month, for the pace.' },
@@ -138,6 +143,7 @@ const RAW: Raw[] = [
   {
     slug: 'allocation', name: 'Allocation', component: 'AllocationCard', category: 'settings', icon: 'chart-pie', sand: 'Full',
     note: 'Portfolio weights as a ring. Every grain keeps its place on the circle, so only the borders move when the grouping changes.',
+    controls: [{ name: 'total', label: 'Portfolio, millions', min: 10, max: 900, step: 0.1, value: 248.6, unit: '$' }],
     props: [
       { name: 'data', type: 'Record<string, Slice[]>', value: 'Sector, Region, Size', about: 'One list of [name, weight %, change %] for each grouping.' },
       { name: 'total', type: 'number', value: '248.6', about: 'Size of the portfolio in millions.' },

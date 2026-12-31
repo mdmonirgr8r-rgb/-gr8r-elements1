@@ -16,6 +16,8 @@ export interface Tables {
   collections: Own & { name: string; folder: string; share_token: string | null; items: { kind: string; id: string }[]; updated_at: Date };
   events: { _id: string; user_id: string | null; type: 'view' | 'copy' | 'download'; kind: string; item_id: string; format: string; created_at: Date };
   presets: Own & { name: string; data: string };
+  /** Brand themes for the component library: accent, font, corners and scheme, kept as text like presets. */
+  graphite_themes: Own & { name: string; data: string };
   api_keys: Own & { name: string; prefix: string; hash: string; last_used_at: Date | null };
   inquiries: { _id: string; name: string; email: string; service: string; budget: string; message: string; created_at: Date };
   stripe_events: { _id: string; created_at: Date };
@@ -47,7 +49,7 @@ const on = (key: Record<string, 1 | -1>, o: Partial<IndexDescription> = {}): Ind
 export const INDEXES: Record<Name, IndexDescription[]> = {
   meta: [], users: [on({ email: 1 }, { unique: true }), once('stripe_customer')], sessions: [on({ user_id: 1 }), ends],
   favorites: [on({ user_id: 1, kind: 1, item_id: 1 }, { unique: true }), on({ user_id: 1, created_at: -1, _id: -1 })], collections: [on({ user_id: 1, created_at: 1 }), once('share_token')],
-  events: [on({ kind: 1, type: 1, created_at: 1 }), on({ user_id: 1, type: 1, created_at: -1 })], presets: [on({ user_id: 1, created_at: 1 })], api_keys: [on({ hash: 1 }, { unique: true }), on({ user_id: 1, created_at: -1 })], inquiries: [on({ created_at: -1 })], stripe_events: [],
+  events: [on({ kind: 1, type: 1, created_at: 1 }), on({ user_id: 1, type: 1, created_at: -1 })], presets: [on({ user_id: 1, created_at: 1 })], graphite_themes: [on({ user_id: 1, created_at: 1 })], api_keys: [on({ hash: 1 }, { unique: true }), on({ user_id: 1, created_at: -1 })], inquiries: [on({ created_at: -1 })], stripe_events: [],
   email_designs: [on({ user_id: 1, deleted_at: 1, updated_at: -1 }), on({ user_id: 1, refs: 1 }), on({ user_id: 1, 'doc.sections.link.id': 1 }), on({ template_id: 1 }), once('share_token')], email_versions: [on({ design_id: 1, created_at: -1, _id: -1 })],
   email_blocks: [on({ user_id: 1, created_at: -1 })], email_brands: [on({ user_id: 1, active: -1, updated_at: -1 })], email_assets: [on({ user_id: 1, created_at: -1, _id: -1 })], email_collections: [on({ user_id: 1, name: 1 }, { unique: true })],
   email_comments: [on({ design_id: 1, created_at: 1, _id: 1 }), on({ user_id: 1 })], email_chats: [on({ design_id: 1, created_at: -1, _id: -1 }), on({ user_id: 1 })], email_library: [], email_codes: [ends], email_tests: [on({ user_id: 1, created_at: -1 }), on({ design_id: 1 })],

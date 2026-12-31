@@ -49,6 +49,12 @@ const REACH = 54;
 /** Room around the plot where grains may fly. The stylesheet pulls the canvas out by the same amount. */
 const PAD = 24;
 
+/** Motion the page around a card asks for: data-gx-still on any parent keeps it still, data-gx-speed="0.5" slows it. */
+export function motionOf(el: Element) {
+  const speed = Number(el.closest<HTMLElement>("[data-gx-speed]")?.dataset.gxSpeed);
+  return { still: matchMedia("(prefers-reduced-motion: reduce)").matches || !!el.closest("[data-gx-still]"), speed: speed > 0 ? speed : 1 };
+}
+
 export class Sand {
   private x: Float32Array; private y: Float32Array;
   private vx: Float32Array; private vy: Float32Array;
@@ -67,6 +73,7 @@ export class Sand {
   private poured = false;
   private visible = false;
   private still: boolean;
+  private due = 0;
   private ctx: CanvasRenderingContext2D | null;
 
   constructor(private el: HTMLCanvasElement, private count: number, private layout: Layout, private options: SandOptions = {}) {
@@ -76,7 +83,7 @@ export class Sand {
     this.falling = new Uint8Array(count); this.shade = new Uint8Array(count);
     this.order = Uint16Array.from({ length: count }, (_, i) => i);
     this.ctx = el.getContext("2d");
-    this.still = options.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.still = options.still || motionOf(el).still;
     this.readColors();
   }
 
@@ -191,9 +198,13 @@ export class Sand {
 
   private tick = (now: number) => {
     // Fixed steps, so a 120 Hz screen and a slow phone pour at the same speed.
-    let steps = Math.min(3, Math.round((now - this.last) / 16.67));
+    // A page around the card can slow it down with data-gx-speed.
+    this.due = Math.min(3, this.due + ((now - this.last) / 16.67) * motionOf(this.el).speed);
+    this.last = now;
+    let steps = Math.min(3, Math.floor(this.due));
+    this.due -= steps;
     let moving = true;
-    if (steps > 0) { this.last = now; while (steps--) moving = this.step(); this.draw(); }
+    if (steps > 0) { while (steps--) moving = this.step(); this.draw(); }
     this.frame = moving || now < this.streamUntil ? requestAnimationFrame(this.tick) : 0;
   };
 

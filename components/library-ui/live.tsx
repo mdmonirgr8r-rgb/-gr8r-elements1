@@ -1,22 +1,36 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from 'react';
 import * as G from '@/components/graphite';
 import { Glyph } from '@/components/graphite';
 import type { IconName } from '@/components/graphite/icons';
+import { DEFAULT_THEME, fontHref, themeStyle, type Theme } from '@/components/graphite/tokens';
 import { bySlug } from '@/lib/content/agentic';
 
-const CARDS = G as unknown as Record<string, ComponentType<{ accent?: string }>>;
-export type Scheme = 'site' | 'light' | 'dark';
-export type Color = 'Blue' | 'Red' | 'Green';
+const CARDS = G as unknown as Record<string, ComponentType<Record<string, unknown>>>;
 
-/** One card, as it is used in an app. The theme comes from data-scheme, the colour from data-color. */
-export function Live({ slug, scheme = 'site', color = 'Blue' }: { slug: string; scheme?: Scheme; color?: Color }) {
-  const item = bySlug.get(slug), Card = item && CARDS[item.component];
+/** The theme every card on the site uses, kept in this browser, so the gallery and each detail page show the same brand. */
+const KEY = 'gr8r.graphite-theme', subs = new Set<() => void>();
+let current: Theme = DEFAULT_THEME, loaded = false;
+const read = () => { if (!loaded && typeof window !== 'undefined') { loaded = true; try { current = { ...DEFAULT_THEME, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* Keep the default. */ } } return current; };
+export const libraryTheme = {
+  get: read,
+  set(next: Partial<Theme>) { current = { ...read(), ...next }; try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* Private mode: the theme lasts for this page. */ } subs.forEach((f) => f()); },
+  reset() { this.set(DEFAULT_THEME); },
+  use: () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, read, () => DEFAULT_THEME),
+};
+
+/** Loads a theme's web font once. */
+export function useFont(t: Theme) { useEffect(() => { const href = fontHref(t.font); if (!href || document.querySelector(`link[href="${href}"]`)) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); }, [t.font]); }
+
+/** One card, as it is used in an app: the theme as CSS variables on a parent, the values as properties. */
+export function Live({ slug, theme, values }: { slug: string; theme?: Theme; values?: Record<string, unknown> }) {
+  const site = libraryTheme.use(), t = theme ?? site, item = bySlug.get(slug), Card = item && CARDS[item.component];
+  useFont(t);
   if (!Card) return null;
-  return <div className="g-lib" data-scheme={scheme === 'site' ? undefined : scheme} data-color={color === 'Blue' ? undefined : color}><Card /></div>;
+  return <div className="g-lib" data-scheme={t.scheme === 'auto' ? undefined : t.scheme} style={themeStyle(t)}><Card key={`${t.accent}-${t.scheme}`} {...values} /></div>;
 }
 
-/** Design width of a card in the gallery: wide cards get the room they are built for. */
+/** Design width of a card: wide cards get the room they are built for. */
 export const designWidth = (slug: string) => (bySlug.get(slug)?.wide ? 1000 : 540);
 
 /** A card laid out at its own width and shown smaller, so a tile keeps its real proportions. Made only when it comes near the screen. */
