@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Card, Glyph, Plot, Segmented, YAxis, hue } from "./kit";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { Act, Card, Glyph, Plot, Segmented, Tag, YAxis, hue } from "./kit";
 import { dice, seeded, type Layout, type Tone } from "./sand";
 
 const STEPS: { name: string; tone: Tone }[] = [{ name: "Filings", tone: 2 }, { name: "Prices", tone: 4 }, { name: "Value", tone: 1 }, { name: "Report", tone: 3 }];
@@ -50,9 +50,10 @@ export function RunsCard({ runs: given = SAMPLE, accent }: { runs?: Run[]; accen
       return { points: [x + 1, h - tall, x + wide - 1, h - tall], tone, width: 2, alpha: dim ? 0.12 : on ? 1 : 0.5 };
     });
   }, [runs, at, show]);
-  const scale = Math.max(took, 8);
+  const usual = given.filter((r) => !r.failed).reduce((t, r, _, all) => t + length(r) / all.length, 0);
+  const scale = Math.ceil(Math.max(took, usual, 8) / 2) * 2, ticks = Array.from({ length: scale / 2 + 1 }, (_, i) => i * 2);
   return (
-    <Card title="Runs" subtitle={`${ok} of ${runs.length} went through`} icon="list-bullet" busy={live} accent={accent}
+    <Card title="Runs" subtitle={`${ok} of ${runs.length} went through`} icon="list" busy={live} accent={accent}
       control={<Segmented label="Show" options={FILTERS} value={show} onChange={(v) => { setShow(v); const last = runs.findLastIndex((r) => r.failed); if (v === "Failed" && !run.failed && last >= 0 && !live) setAt(last); }} />}>
       <div className="gx-well gx-chart gx-bars gx-runs">
         <Plot layout={layout} grains={7200}>
@@ -62,17 +63,31 @@ export function RunsCard({ runs: given = SAMPLE, accent }: { runs?: Run[]; accen
         <p className="gx-ends"><span>{runs[0].day}</span><span>{runs[runs.length - 1].day}</span></p>
       </div>
       <div className="gx-plate gx-timing">
-        <header><h4>{run.day}</h4><p aria-live="polite">{live ? "Running again" : run.failed ? `Stopped at ${STEPS[run.failed.step].name}` : `Took ${took.toFixed(1)} seconds`}</p>
-          {run.failed && <button type="button" className="gx-pill gx-small" onClick={retry}><Glyph name="arrow-clockwise" size={14} />Run again</button>}</header>
-        <ol>{STEPS.map((s, i) => {
-          const span = spans(run)[i], bad = run.failed?.step === i, now = clock ?? Infinity, started = span && now >= span.from, end = span ? Math.min(span.to, now) : 0;
-          return (
-            <li key={s.name} style={hue(bad ? 5 : s.tone)} data-off={!started}><span>{s.name}</span>
-              <div>{started && <i style={{ left: `${(span.from / scale) * 100}%`, width: `${((end - span.from) / scale) * 100}%` }} />}</div>
-              <em>{started ? `${(end - span.from).toFixed(1)}s` : live ? "Waiting" : "Skipped"}</em></li>
-          );
-        })}</ol>
-        {run.failed && <p className="gx-why"><Glyph name="exclamationmark" size={15} />{run.failed.why}</p>}
+        <header>
+          <div><h4>{run.day}</h4><p aria-live="polite">{live ? "Running again" : run.failed ? `Stopped at ${STEPS[run.failed.step].name} after ${took.toFixed(1)}s` : `Took ${took.toFixed(1)}s, usual is ${usual.toFixed(1)}s`}</p></div>
+          {live ? <Tag tone={1}>Running</Tag> : run.failed ? <Tag tone={5} icon="close">Failed</Tag> : <Tag tone={4} icon="check">Passed</Tag>}
+        </header>
+        <div className="gx-gantt" style={{ "--ticks": ticks.length - 1 } as CSSProperties}>
+          <p aria-hidden><span />{/* Ticks sit in the same middle column as the bars, so each label stands on its line. */}<span>{ticks.map((t, i) => <span key={t} style={{ left: `${(i / (ticks.length - 1)) * 100}%` }}>{t}s</span>)}</span><span /></p>
+          <ol>{STEPS.map((s, i) => {
+            const span = spans(run)[i], bad = run.failed?.step === i, now = clock ?? Infinity, started = !!span && now >= span.from, end = span ? Math.min(span.to, now) : 0, going = live && started && now < span.to;
+            const state = bad && !live ? "bad" : going ? "now" : started ? "done" : live ? "wait" : "skip";
+            return (
+              <li key={s.name} style={hue(bad ? 5 : s.tone)} data-state={state}>
+                <span className="gx-step-name"><i aria-hidden>{state === "done" ? <Glyph name="check" size={11} /> : state === "bad" ? <Glyph name="close" size={11} /> : null}</i>{s.name}</span>
+                <div>{started && <b style={{ left: `${(span.from / scale) * 100}%`, width: `${((end - span.from) / scale) * 100}%` }} />}</div>
+                <em>{started ? `${(end - span.from).toFixed(1)}s` : live ? "Waiting" : "Skipped"}</em>
+              </li>
+            );
+          })}</ol>
+        </div>
+        {run.failed && !live && (
+          <div className="gx-why" role="note">
+            <Glyph name="alert-triangle" size={16} />
+            <p><b>{STEPS[run.failed.step].name} did not finish</b>{run.failed.why} The steps after it were skipped.</p>
+            <Act solid icon="refresh" onClick={retry}>Run again</Act>
+          </div>
+        )}
       </div>
     </Card>
   );

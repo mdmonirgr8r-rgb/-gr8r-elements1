@@ -36,7 +36,7 @@ export function MonteCarloCard({ accent }: { accent?: string }) {
     return Array.from({ length: BINS }, (_, b) => ({ points: [b * bw + 1.5, h - tall(b), (b + 1) * bw - 1.5, h - tall(b)], tone: LO + ((b + 0.5) / BINS) * (HI - LO) >= target ? 4 : 0, width: 1.5, alpha: total[b] ? 0.9 : 0 }));
   }, [n, target]);
   return (
-    <Card title="Monte Carlo" subtitle={`${n.toLocaleString("en-US")} runs, one grain each`} icon="histogram" accent={accent} onPour={again}
+    <Card title="Monte Carlo" subtitle={`${n.toLocaleString("en-US")} runs, one grain each`} icon="area-chart" accent={accent} onPour={again}
       control={<Segmented label="Number of runs" options={RUNS} value={runs} onChange={(v) => { setRuns(v); again(); }} />}>
       <div className="gx-well gx-chart">
         <Plot layout={layout} grains={6000} pour={pour} spout={0.4}>

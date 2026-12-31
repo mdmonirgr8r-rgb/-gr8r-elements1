@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NAV } from '@/lib/nav';
 import { app, local } from '@/lib/client/app';
 import { I } from '../ui';
@@ -11,7 +11,7 @@ export const Logo = ({ size = 26 }: { size?: number }) => <svg width={size} heig
 function Links({ wide }: { wide: boolean }) {
   const path = usePathname(), user = app.use((s) => s.user), ready = app.use((s) => s.ready), saved = app.use((s) => s.favorites.length), on = (h: string) => (h === '/' ? path === '/' : path.startsWith(h) || (h === '/icons' && path.startsWith('/studio')));
   const item = (href: string, label: string, icon: string, extra?: React.ReactNode) => <Link key={href} href={href} className={`nav ${wide ? '' : 'justify-center px-0'} `} aria-current={on(href) ? 'page' : undefined} aria-label={wide ? undefined : label} onClick={() => app.set({ drawer: false })}><I n={icon} size={17} color={on(href) ? '#F04A2D' : undefined} />{wide && <span className="truncate">{label}</span>}{wide && extra}</Link>;
-  return <><nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">{NAV.map(([group, items]) => <div key={group} className="mt-6 first:mt-2">{wide ? <p className="px-2 pb-1.5 text-xs text-muted">{group}</p> : <div className="mx-2 mb-2 border-t border-line first:hidden" />}<div className="grid grid-cols-[minmax(0,1fr)] gap-px">{items.map(([h, l, i]) => <div key={h}>{item(h, l, i, h === '/saved' && saved > 0 && <span className="ml-auto text-xs text-muted tabular-nums">{saved}</span>)}{wide && h === '/components' && path.startsWith('/components') && <ComponentNav />}</div>)}</div></div>)}</nav>
+  return <><nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">{NAV.map(([group, items]) => <div key={group} className="mt-6 first:mt-2">{wide ? <p className="px-2 pb-1.5 text-xs text-muted">{group}</p> : <div className="mx-2 mb-2 border-t border-line first:hidden" />}<div className="grid grid-cols-[minmax(0,1fr)] gap-px">{items.map(([h, l, i]) => <div key={h}>{item(h, l, i, h === '/saved' && saved > 0 && <span className="ml-auto text-xs text-muted tabular-nums">{saved}</span>)}{wide && h === '/components' && path.startsWith('/components') && <Suspense><ComponentNav /></Suspense>}</div>)}</div></div>)}</nav>
     <div className="grid gap-px border-t border-hairline p-3">{user ? item('/account', user.name, 'user', <span className="ml-auto text-xs text-muted">{user.plan === 'pro' ? 'Pro' : 'Free'}</span>) : ready ? item('/signin', 'Sign in', 'login') : <span aria-hidden className="block h-8" />}
       <ThemeButton wide={wide} />{ready && user?.plan !== 'pro' && <Link href="/pro" aria-label={wide ? undefined : 'Get Pro'} className="btn btn-dark mt-2 px-0" onClick={() => app.set({ drawer: false })}><I n="ai-sparkle" style="fill" size={15} />{wide && 'Get Pro'}</Link>}</div></>;
 }

@@ -26,15 +26,15 @@ function reply(question: string): Answer {
 }
 
 const STEPS: { say: string; icon: IconName; chips: string[] }[] = [
-  { say: "Finding the right accounts", icon: "magnifier", chips: [] },
-  { say: "Reading twelve quarters", icon: "doc-text", chips: [] },
+  { say: "Finding the right accounts", icon: "search", chips: [] },
+  { say: "Reading twelve quarters", icon: "file-text", chips: [] },
   { say: "Comparing them", icon: "scale", chips: ["Year on year"] },
 ];
 /** What the assistant may read. Hovering a file shows what is inside. */
 const SOURCES: { file: string; of: Money; icon: IconName; size: string; about: string }[] = [
-  { file: "Revenue.csv", of: "revenue", icon: "chart-line", size: "18 KB", about: `Twelve quarters of sales. The year always peaks in Q4, and the last one reached $${QUARTERS[11].revenue}M.` },
+  { file: "Revenue.csv", of: "revenue", icon: "line-chart", size: "18 KB", about: `Twelve quarters of sales. The year always peaks in Q4, and the last one reached $${QUARTERS[11].revenue}M.` },
   { file: "Costs.csv", of: "costs", icon: "coins", size: "24 KB", about: "Direct costs by quarter. They grow with sales, but a little slower each year." },
-  { file: "Cash.csv", of: "cash", icon: "chart-bar", size: "11 KB", about: `What is left after every cost. It went from $${QUARTERS[7].cash}M to $${QUARTERS[11].cash}M in a year.` },
+  { file: "Cash.csv", of: "cash", icon: "bar-chart", size: "11 KB", about: `What is left after every cost. It went from $${QUARTERS[7].cash}M to $${QUARTERS[11].cash}M in a year.` },
 ];
 const MODES = ["Quick", "Deep"] as const;
 const ASK = ["How much cash did we keep?", "What costs us the most?", "Which quarter was best?", "How did Q3 ’25 go?"];
@@ -65,7 +65,7 @@ function CopyAnswer({ text }: { text: string }) {
     try { await navigator.clipboard.writeText(text); setNote("Copied"); } catch { setNote("Copy blocked"); }
     setTimeout(() => setNote("Copy"), 1600);
   };
-  return <button type="button" className="gx-copy" aria-live="polite" onClick={copy}><Glyph name={note === "Copied" ? "checkmark" : "square-stack"} size={15} />{note}</button>;
+  return <button type="button" className="gx-copy" aria-live="polite" onClick={copy}><Glyph name={note === "Copied" ? "check" : "copy"} size={15} />{note}</button>;
 }
 
 /** The files the answers come from. Point at one to look inside, or take it away. */
@@ -77,13 +77,13 @@ function Sources({ files, onRemove }: { files: Money[]; onRemove: (of: Money) =>
       {shown && (
         <div className="gx-peek" id="gx-peek" key={shown.of}><div>
           <h4>{shown.file}</h4><p>CSV<i />{shown.size}<i />12 quarters</p>
-          <section><p className="gx-by"><Glyph name="sparkle" size={14} />In short</p><p>{shown.about}</p><Proof of={shown.of} at={7} /></section>
+          <section><p className="gx-by"><Glyph name="ai-sparkle" size={14} />In short</p><p>{shown.about}</p><Proof of={shown.of} at={7} /></section>
         </div></div>
       )}
       <ul className="gx-tabs" aria-label="Sources">{SOURCES.filter((s) => files.includes(s.of)).map((s) => (
         <li key={s.of} className="gx-tab" data-open={open === s.of} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(s.of); }}>
           <button type="button" aria-expanded={open === s.of} aria-controls="gx-peek" onClick={() => setOpen(s.of)} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(s.of); }}><Bubble icon={s.icon} size={22} />{s.file}</button>
-          <button type="button" aria-label={`Remove ${s.file}`} onClick={() => { setOpen(null); onRemove(s.of); }}><Glyph name="xmark" size={12} /></button>
+          <button type="button" aria-label={`Remove ${s.file}`} onClick={() => { setOpen(null); onRemove(s.of); }}><Glyph name="close" size={12} /></button>
         </li>
       ))}</ul>
     </div>
@@ -118,7 +118,7 @@ export function AssistantCard({ accent }: { accent?: string }) {
   const hints = left.length > 0 && <div className="gx-hints">{left.map((q) => <button key={q} type="button" onClick={() => ask(q)}>{q}</button>)}</div>;
   return (
     <Card title="Assistant" subtitle={files.length ? `Reads ${files.length} ${files.length === 1 ? "file" : "files"}` : "Has nothing to read"} icon="dune" busy={busy} accent={accent}
-      control={turns.length > 0 && <IconButton label="Clear the chat" icon="arrow-counterclockwise" onClick={() => setTurns([])} />}>
+      control={turns.length > 0 && <IconButton label="Clear the chat" icon="undo" onClick={() => setTurns([])} />}>
       <div ref={box} className="gx-well gx-chat">
         <div ref={log} role="log" aria-label="Conversation" tabIndex={0}>
           {!last && <div className="gx-blank"><Bubble size={44} /><p>What would you like to know?</p>{hints}</div>}
@@ -148,8 +148,8 @@ export function AssistantCard({ accent }: { accent?: string }) {
       </div>
       <form className="gx-compose" onSubmit={(e: FormEvent) => { e.preventDefault(); ask(draft); }}>
         <Sources files={files} onRemove={(of) => setFiles((all) => all.filter((x) => x !== of))} />
-        <div className="gx-halo gx-box" data-spin={busy ? "fast" : undefined}>
-          <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about your numbers" aria-label="Your question" autoComplete="off" />
+        <div className="gx-halo gx-box" data-spin={busy || undefined}>
+          <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={busy ? "Writing the answer…" : "Ask about your numbers"} aria-label="Your question" autoComplete="off" />
           <div className="gx-tools">
             <button type="button" className="gx-add" disabled={!missing} aria-label={missing ? `Add ${missing.file}` : "Every file is added"} title={missing ? `Add ${missing.file}` : "Every file is added"} onClick={() => { if (missing) setFiles((all) => [...all, missing.of]); }}><Glyph name="plus" size={17} /></button>
             <Segmented label="Thinking" options={MODES} value={mode} onChange={setMode} />

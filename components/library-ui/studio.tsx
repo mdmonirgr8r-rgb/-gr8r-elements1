@@ -9,6 +9,7 @@ import type { LibraryItem } from '@/lib/content/agentic';
 import { I, Switch } from '../ui';
 import { designWidth, libraryTheme, Live } from './live';
 import { crumbs, describe, Inspector, nameOf, type Described } from './inspect';
+import { Device, PHONES, type Phone } from './device';
 
 export interface SourceFile { name: string; code: string }
 type Saved = Theme & { id: string };
@@ -27,16 +28,10 @@ function Slider({ label, value, min, max, step, onChange, show }: { label: strin
   return <label className="block"><span className="mb-1.5 flex justify-between text-[13px]"><span>{label}</span><span className="text-muted tabular-nums">{show}</span></span><input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="w-full accent-[var(--color-accent)] pointer-coarse:h-8" /></label>;
 }
 
-const PHONES = {
-  iphone: { name: 'iPhone 16', w: 393, h: 852, r: 55, cut: 'island' },
-  max: { name: 'iPhone 16 Pro Max', w: 440, h: 956, r: 62, cut: 'island' },
-  se: { name: 'iPhone SE', w: 375, h: 667, r: 40, cut: 'none' },
-  pixel: { name: 'Pixel 9', w: 412, h: 915, r: 48, cut: 'hole' },
-} as const;
-type Phone = keyof typeof PHONES;
+
 
 /** The card in a canvas, with the controls a designer expects: web or mobile, devices, zoom, replay, pause, full screen, inspect and settings. */
-export function Studio({ item, files }: { item: LibraryItem; files: SourceFile[] }) {
+export function Studio({ item, files, native = [] }: { item: LibraryItem; files: SourceFile[]; native?: SourceFile[] }) {
   const theme = libraryTheme.use(), set = libraryTheme.set.bind(libraryTheme);
   const root = useRef<HTMLElement>(null), canvas = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<'preview' | 'code'>('preview'), [platform, setPlatform] = useState<'web' | 'mobile'>('web'), [phone, setPhone] = useState<Phone>('iphone');
@@ -54,9 +49,10 @@ export function Studio({ item, files }: { item: LibraryItem; files: SourceFile[]
   const devices = [['monitor', 'Desktop', designWidth(item.slug)], ['tablet', 'Tablet, 768 px', 768], ['smartphone', 'Narrow, 390 px', 390]] as const;
   const reset = () => { libraryTheme.reset(); setValues(defaults); setSpeed(1); setStill(false); setWidth(designWidth(item.slug)); setZoom('fit'); setPicked(null); setTurn((n) => n + 1); };
   const inspect = () => { const on = !measure; setMeasure(on); setPicked(null); if (on) { setPane('measure'); setPanel(true); } };
-  const code: { name: string; path?: string; code: string }[] = platform === 'mobile' ? mobileOf(item, values, defaults, theme) : [{ name: 'Usage', code: usageOf(item, values, defaults, theme) }];
-  const all: { name: string; path?: string; code: string }[] = [...code, ...files], shown = all.find((f) => f.name === file) ?? all[0];
-  const download = () => { const z: Record<string, Uint8Array> = {}; for (const f of files) z[`graphite/${f.name}`] = strToU8(f.code); for (const f of code) z[f.path ?? f.name] = strToU8(f.code); save(new Blob([zipSync(z) as BlobPart], { type: 'application/zip' }), `${item.slug}-${platform}.zip`); };
+  const code: { name: string; path?: string; code: string }[] = platform === 'mobile' ? mobileOf(item, values, defaults, theme, native) : [{ name: 'Usage', code: usageOf(item, values, defaults, theme) }];
+  // The mobile app gets React Native files only. The web files, graphite.css among them, belong to the web.
+  const all: { name: string; path?: string; code: string }[] = platform === 'mobile' ? code : [...code, ...files], shown = all.find((f) => f.name === file) ?? all[0];
+  const download = () => { const z: Record<string, Uint8Array> = {}; if (platform === 'web') for (const f of files) z[`graphite/${f.name}`] = strToU8(f.code); for (const f of code) z[f.path ?? f.name] = strToU8(f.code); save(new Blob([zipSync(z) as BlobPart], { type: 'application/zip' }), `${item.slug}-${platform}.zip`); };
   const live = <div ref={card} className={platform === 'web' ? 'relative origin-top-left transition-[width] duration-300 ease-out' : 'relative'} style={platform === 'web' ? { width, transform: `scale(${scale})` } : undefined}><Live key={`${turn}-${still}`} slug={item.slug} theme={theme} values={values} /></div>;
   return (
     <section ref={root} aria-label="Live preview" className={`overflow-clip border border-line bg-canvas ${full ? 'flex h-screen flex-col' : 'rounded-2xl'}`}>
@@ -105,7 +101,7 @@ export function Studio({ item, files }: { item: LibraryItem; files: SourceFile[]
         <div className="grid min-w-0 md:grid-cols-[210px_minmax(0,1fr)]">
           <div className="border-hairline p-3 max-md:border-b md:border-r"><div role="group" aria-label="Files" className="flex gap-1 max-md:overflow-x-auto md:grid">
             {all.map((f) => <button key={f.name} type="button" aria-pressed={file === f.name} onClick={() => setFile(f.name)} className={`flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-left font-mono text-xs whitespace-nowrap ${file === f.name ? 'bg-subtle text-ink' : 'text-muted hover:bg-subtle hover:text-ink'}`}><I n={code.includes(f) ? (platform === 'mobile' ? 'smartphone' : 'file-code') : f.name.endsWith('.css') ? 'palette' : 'file-text'} size={13} />{f.name}</button>)}
-          </div>{platform === 'mobile' && <p className="mt-3 px-1 text-xs text-muted">The cards run in an Expo app as DOM components, the same code as on the web. Needs Expo SDK 52 or newer.</p>}</div>
+          </div>{platform === 'mobile' && <p className="mt-3 px-1 text-xs text-muted">{native.length ? 'React Native code for an Expo app: native views, haptics and gestures, no CSS and no web view.' : 'This card has no native version yet, so the app runs it in a web view with Expo DOM components (Expo SDK 52 or newer).'}</p>}</div>
           <div className="min-w-0 p-3"><CodeBlock lang={shown.name.endsWith('.css') ? 'text' : 'tsx'} title={shown.path ?? (code.includes(shown) ? 'Usage, with your settings' : `components/graphite/${shown.name}`)} code={shown.code} numbers maxHeight={640} /></div>
         </div>
       )}
@@ -117,55 +113,65 @@ function Pick({ label, value, onChange, options }: { label: string; value: strin
   return <label className="relative ml-1 shrink-0"><span className="sr-only">{label}</span><select value={value} onChange={(e) => onChange(e.target.value)} className="h-8 appearance-none rounded-md bg-subtle py-0 pr-7 pl-2.5 text-xs pointer-coarse:h-10">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-muted"><I n="chevron-down" size={12} /></span></label>;
 }
 
-/** A phone around the card: status bar, camera cut out and home bar, so it reads like the real app. */
-function Device({ p, scheme, children }: { p: (typeof PHONES)[Phone]; scheme: Theme['scheme']; children: ReactNode }) {
-  const top = p.cut === 'none' ? 24 : 54;
-  return (
-    <div className="relative rounded-[var(--r)] bg-[#0b0b0c] p-3 shadow-[0_0_0_1px_#2a2a2d,inset_0_0_0_1px_#3a3a3e,0_40px_80px_-30px_rgb(0_0_0/.6)]" style={{ width: p.w + 24, height: p.h + 24, ['--r' as string]: `${p.r + 12}px` }}>
-      <div data-scheme={scheme === 'auto' ? undefined : scheme} className="relative h-full w-full overflow-hidden bg-[light-dark(#f2f2f4,#111112)] text-[light-dark(#111,#fff)]" style={{ borderRadius: p.r, colorScheme: scheme === 'auto' ? undefined : scheme }}>
-        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-8 font-semibold" style={{ height: top, fontSize: 15 }}><span>9:41</span><span className="flex items-center gap-1.5"><I n="signal-bars" size={16} /><I n="wifi" size={16} /><I n="battery" size={20} /></span></div>
-        {p.cut === 'island' && <span className="absolute top-[11px] left-1/2 z-20 h-[37px] w-[124px] -translate-x-1/2 rounded-full bg-black" />}
-        {p.cut === 'hole' && <span className="absolute top-[14px] left-1/2 z-20 size-[22px] -translate-x-1/2 rounded-full bg-black" />}
-        <div className="absolute inset-x-0 overflow-y-auto px-3 [scrollbar-width:none]" style={{ top: top + 8, bottom: 30 }}>{children}<div className="h-4" /></div>
-        <span className="absolute bottom-2 left-1/2 z-10 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-current opacity-90" />
-      </div>
-    </div>
-  );
-}
-
 const CALLBACKS: Record<string, string> = { ApprovalCard: 'onApprove', AppearanceCard: 'onChange' };
 /** The same card in a native app: an Expo screen and the DOM component it renders, with the settings from the panel. */
-export function mobileOf(item: LibraryItem, values: Record<string, number>, defaults: Record<string, number>, t: Theme): { name: string; path: string; code: string }[] {
+/**
+ * The mobile app code. Cards with a native version ship React Native files: a screen with a safe area and a
+ * scroll view, the card, the kit and the theme. No CSS and no web view. Cards without one yet fall back to an
+ * Expo DOM component, and say so in the file name.
+ */
+export function mobileOf(item: LibraryItem, values: Record<string, number>, defaults: Record<string, number>, t: Theme, native: SourceFile[] = []): { name: string; path: string; code: string }[] {
   const C = item.component, N = C.replace(/Card$/, ''), cb = CALLBACKS[C];
-  const props = Object.entries(values).filter(([k, v]) => v !== defaults[k]).map(([k, v]) => ` ${k}={${v}}`).join('') + (cb ? ` ${cb}={${cb}}` : '');
+  const accent = t.accent ? accentPair(t.accent) : null;
+  if (native.length) return [
+    { name: 'Screen', path: `app/${item.slug}.tsx`, code: `// npx expo install expo-haptics react-native-safe-area-context react-native-gesture-handler @expo/vector-icons
+import { ScrollView, useColorScheme } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Stack } from "expo-router";
+import { ${C} } from "@/graphite/${C}";
+import { BrandProvider } from "@/graphite/theme";
+
+export default function ${N}Screen() {
+  const dark = useColorScheme() === "dark";
+  return (
+    <BrandProvider value={{ ${accent ? `accent: ${JSON.stringify(accent)}, ` : ''}round: ${t.round} }}>
+      <Stack.Screen options={{ title: ${JSON.stringify(item.name)}, headerLargeTitle: true }} />
+      <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: dark ? "#111112" : "#f2f2f4" }}>
+        <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16 }}>
+          <${C} />
+        </ScrollView>
+      </SafeAreaView>
+    </BrandProvider>
+  );
+}
+` },
+    ...native.map((f) => ({ name: f.name, path: `graphite/${f.name}`, code: f.code })),
+  ];
+  const props = Object.entries(values).filter(([k, v]) => v !== defaults[k]).map(([k, v]) => ` ${k}={${v}}`).join('');
   const css = Object.entries(themeStyle({ ...t, scheme: 'auto' })).map(([k, v]) => `"${k}": ${JSON.stringify(v)}`).join(', ');
-  const fixed = t.scheme === 'auto' ? '' : t.scheme;
   return [
-    { name: 'Expo screen', path: `app/${item.slug}.tsx`, code: `// npx expo install react-native-webview @expo/dom-webview react-native-safe-area-context
-import { ScrollView, useColorScheme${cb ? ', Alert' : ''} } from "react-native";
+    { name: 'Screen (web view)', path: `app/${item.slug}.tsx`, code: `// This card has no native version yet, so it runs in a web view through Expo DOM components.
+// npx expo install react-native-webview @expo/dom-webview react-native-safe-area-context
+import { ScrollView, useColorScheme } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ${N} from "@/components/graphite-dom/${N}";
 
 export default function ${N}Screen() {
-  const scheme = ${fixed ? `"${fixed}"` : 'useColorScheme() === "dark" ? "dark" : "light"'};
+  const scheme = useColorScheme() === "dark" ? "dark" : "light";
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: scheme === "dark" ? "#111112" : "#f2f2f4" }}>
-      <ScrollView contentContainerStyle={{ padding: 12 }}>
-        <${N}
-          scheme={scheme}${cb ? `\n          ${cb}={async () => Alert.alert(${JSON.stringify(cb === 'onApprove' ? 'Paid' : 'Saved')})}` : ''}
-          dom={{ matchContents: true, scrollEnabled: false }}
-        />
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ padding: 16 }}>
+        <${N} scheme={scheme}${cb ? ` ${cb}={async () => {}}` : ''} dom={{ matchContents: true, scrollEnabled: false }} />
       </ScrollView>
     </SafeAreaView>
   );
 }
 ` },
     { name: 'DOM component', path: `components/graphite-dom/${N}.tsx`, code: `"use dom";
-// Expo renders this file in a native web view, so the card runs with the same code as on the web.
 import type { DOMProps } from "expo/dom";
 import { ${C} } from "../graphite";
 
-export default function ${N}({ scheme, ${cb ? `${cb}, ` : ''}dom }: { scheme: "light" | "dark"; ${cb ? `${cb}?: (value: unknown) => Promise<void>; ` : ''}dom?: DOMProps }) {
+export default function ${N}({ scheme${cb ? `, ${cb}` : ''} }: { scheme: "light" | "dark"; ${cb ? `${cb}?: (value: unknown) => Promise<void>; ` : ''}dom?: DOMProps }) {
   return (
     <div style={{ colorScheme: scheme, ${css} }}>
       <${C}${props} />

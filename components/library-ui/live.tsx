@@ -1,10 +1,9 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from 'react';
 import * as G from '@/components/graphite';
-import { Glyph } from '@/components/graphite';
-import type { IconName } from '@/components/graphite/icons';
 import { DEFAULT_THEME, fontHref, themeStyle, type Theme } from '@/components/graphite/tokens';
 import { bySlug } from '@/lib/content/agentic';
+import { Device, PHONES } from './device';
 
 const CARDS = G as unknown as Record<string, ComponentType<Record<string, unknown>>>;
 
@@ -33,20 +32,23 @@ export function Live({ slug, theme, values }: { slug: string; theme?: Theme; val
 /** Design width of a card: wide cards get the room they are built for. */
 export const designWidth = (slug: string) => (bySlug.get(slug)?.wide ? 1000 : 540);
 
-/** A card laid out at its own width and shown smaller, so a tile keeps its real proportions. Made only when it comes near the screen. */
-export function Thumb({ slug }: { slug: string }) {
+/** A card laid out at its own width and shown smaller, so a tile keeps its real proportions. With `phone` it sits in a phone, as it looks in the app. Made only when it comes near the screen. */
+export function Thumb({ slug, phone }: { slug: string; phone?: boolean }) {
   const box = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), [near, setNear] = useState(false), [fit, setFit] = useState({ k: 0, over: false });
+  const P = PHONES.iphone, scheme = libraryTheme.use().scheme, width = phone ? P.w + 24 : designWidth(slug);
   useEffect(() => { const e = box.current; if (!e || near) return; const o = new IntersectionObserver(([x]) => x.isIntersecting && setNear(true), { rootMargin: '400px' }); o.observe(e); return () => o.disconnect(); }, [near]);
   useLayoutEffect(() => {
     const b = box.current, e = body.current; if (!b || !e || !near) return;
-    const measure = () => { const W = b.clientWidth - 40, H = b.clientHeight - 40, w = designWidth(slug), k = Math.min(1, W / w, Math.max(0.5, H / e.offsetHeight)); setFit({ k, over: e.offsetHeight * k > H + 2 }); };
+    const measure = () => {
+      const W = b.clientWidth - 40, H = b.clientHeight - (phone ? 28 : 40);
+      if (phone) { setFit({ k: Math.min(W / width, H / (P.h + 24)), over: false }); return; }
+      const k = Math.min(1, W / width, Math.max(0.5, H / e.offsetHeight)); setFit({ k, over: e.offsetHeight * k > H + 2 });
+    };
     measure(); const o = new ResizeObserver(measure); o.observe(b); o.observe(e); return () => o.disconnect();
-  }, [near, slug]);
+  }, [near, slug, phone, width, P.h]);
   return (
     <div ref={box} aria-hidden inert className="absolute inset-0 overflow-clip" style={fit.over ? { maskImage: 'linear-gradient(#000 calc(100% - 64px), transparent)' } : undefined}>
-      {near && <div ref={body} className="absolute left-1/2 transition-opacity duration-300" style={{ width: designWidth(slug), opacity: fit.k ? 1 : 0, top: fit.over ? 20 : '50%', transformOrigin: fit.over ? '50% 0' : '50% 50%', transform: fit.over ? `translateX(-50%) scale(${fit.k})` : `translate(-50%, -50%) scale(${fit.k})` } as CSSProperties}><Live slug={slug} /></div>}
+      {near && <div ref={body} className="absolute left-1/2 transition-opacity duration-300" style={{ width, opacity: fit.k ? 1 : 0, top: fit.over ? 20 : '50%', transformOrigin: fit.over ? '50% 0' : '50% 50%', transform: fit.over ? `translateX(-50%) scale(${fit.k})` : `translate(-50%, -50%) scale(${fit.k})` } as CSSProperties}>{phone ? <Device p={P} scheme={scheme}><Live slug={slug} /></Device> : <Live slug={slug} />}</div>}
     </div>
   );
 }
-
-export function Icon({ n, size = 16, className }: { n: IconName; size?: number; className?: string }) { return <span className={`inline-flex shrink-0 ${className ?? ''}`}><Glyph name={n} size={size} /></span>; }

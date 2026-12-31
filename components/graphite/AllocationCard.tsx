@@ -44,7 +44,7 @@ export function AllocationCard({ data = SAMPLE, total = 248.6, accent }: { data?
   }, [slices, active]);
   const [name, weight] = slices[active];
   return (
-    <Card title="Allocation" subtitle={`Portfolio of ${money(total)}`} icon="chart-pie" accent={accent} onPour={again}
+    <Card title="Allocation" subtitle={`Portfolio of ${money(total)}`} icon="pie-chart" accent={accent} onPour={again}
       control={<Segmented label="Group by" options={views} value={view} onChange={setView} />}>
       <div className="gx-well gx-ring"><Plot layout={layout} grains={9000} pour={pour}><p><b><Num value={weight} format={whole} /></b>{name}</p></Plot></div>
       <ul className="gx-rows">

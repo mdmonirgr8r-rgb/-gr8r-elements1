@@ -175,7 +175,7 @@ class Arcs {
   };
 }
 
-const FACE: Record<Id, IconName> = { filings: "doc-text", prices: "chart-line", model: "scale", report: "book-open", alert: "bell" };
+const FACE: Record<Id, IconName> = { filings: "file-text", prices: "line-chart", model: "scale", report: "book-open", alert: "bell" };
 
 /* ---------- card ---------- */
 
@@ -325,7 +325,7 @@ export function FlowCard({ accent }: { accent?: string }) {
     const b = spots[id];
     return (
       <article key={id} ref={(el) => { nodes.current[id] = el; }} className="gx-node" data-on={on} style={{ ...hue(tone), width: b.w, height: b.h, transform: `translate(${b.x}px, ${b.y}px)` }}>
-        <p className="gx-node-top"><Bubble icon={FACE[id]} size={20} off={!on} />{kind}<Glyph name="ellipsis-vertical" size={15} /></p>
+        <p className="gx-node-top"><Bubble icon={FACE[id]} size={20} off={!on} />{kind}<Glyph name="more-vertical" size={15} /></p>
         <div className="gx-node-plate"><h4>{title}</h4>{body}</div>
         <p className="gx-node-foot">{foot}</p>
         <button type="button" className="gx-grip" aria-label={`Move ${title}. Use the arrow keys.`}
@@ -348,7 +348,7 @@ export function FlowCard({ accent }: { accent?: string }) {
     return all.length ? all.map((c) => ({ key: s + c, p: rest(c, plugs, spots, down), on: true, want: false })) : [{ key: s, p: socketAt(s, spots, down), on: false, want: !!held && fits(held.id).includes(s) }];
   });
   return (
-    <Card title="Workflow" subtitle="Pull a cable out, or plug it in somewhere else" icon="flow-chart" accent={accent} className="gx-wide"
+    <Card title="Workflow" subtitle="Pull a cable out, or plug it in somewhere else" icon="workflow" accent={accent} className="gx-wide"
       control={<>
         {!tidy && <button type="button" className="gx-textbtn" onClick={() => { touched.current = true; setMoved(HOME); setPlugs(WIRED); }}>Tidy up</button>}
         <span className="gx-motion"><IconButton label={paused ? "Run the flow" : "Pause the flow"} icon={paused ? "play" : "pause"} onClick={() => setPaused((p) => !p)} /></span>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { Sand, motionOf, clamp, lerp, seeded, tones, type Layout, type SandOptions, type Tone } from "./sand";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { Sand, dice, motionOf, clamp, lerp, seeded, tones, type Layout, type SandOptions, type Tone } from "./sand";
 import { ICONS, type IconName } from "./icons";
 import "./graphite.css";
 
@@ -16,11 +16,13 @@ interface PlotProps extends SandOptions {
   pour?: number;
   onPointerMove?: (e: PointerEvent<HTMLDivElement>) => void;
   onPointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
+  /** Height in pixels, when no class sets it. */
+  height?: number;
   children?: ReactNode;
 }
 
 /** A patch of live sand with anything you like on top. `spout`, `walls` and `stream` are read once, on mount. */
-export function Plot({ layout, grains, className = "", pour = 0, spout, still, walls, stream, onPointerMove, onPointerDown, children }: PlotProps) {
+export function Plot({ layout, grains, className = "", pour = 0, spout, still, walls, stream, onPointerMove, onPointerDown, height, children }: PlotProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const sand = useRef<Sand | null>(null);
   const first = useRef({ layout, options: { spout, still, walls, stream } });
@@ -45,7 +47,7 @@ export function Plot({ layout, grains, className = "", pour = 0, spout, still, w
   const at = (e: PointerEvent<HTMLDivElement>) => { const b = e.currentTarget.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] as const; };
   const seen = useRef<readonly [number, number] | null>(null);
   return (
-    <div className={`gx-plot ${className}`}
+    <div className={`gx-plot ${className}`} style={height ? { height } : undefined}
       onPointerMove={(e) => { const p = at(e), q = seen.current ?? p; sand.current?.sweep(p[0], p[1], p[0] - q[0], p[1] - q[1]); seen.current = p; onPointerMove?.(e); }}
       onPointerLeave={() => { seen.current = null; }}
       onPointerDown={(e) => { const p = at(e); seen.current = p; sand.current?.burst(...p); onPointerDown?.(e); }}>
@@ -244,14 +246,23 @@ interface CardProps {
   children: ReactNode;
 }
 
+/** Moves the soft light inside the button under the pointer. One listener serves every button in the card. */
+function light(e: PointerEvent<HTMLElement>) {
+  const b = (e.target as Element).closest?.("button");
+  if (!b || !e.currentTarget.contains(b)) return;
+  const r = b.getBoundingClientRect();
+  b.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  b.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
 export function Card({ title, subtitle, icon, busy, control, onPour, accent, className = "", children }: CardProps) {
   return (
-    <section className={`gx ${className}`} aria-label={title} style={accent ? ({ "--gx-accent": accent } as CSSProperties) : undefined}>
+    <section className={`gx ${className}`} aria-label={title} style={accent ? ({ "--gx-accent": accent } as CSSProperties) : undefined} onPointerMove={light} onPointerDown={light}>
       <header className="gx-head">
         {icon === "dune" ? <Bubble busy={busy} /> : <Bubble icon={icon} busy={busy} />}
         <div className="gx-title"><h3>{title}</h3><p>{subtitle}</p></div>
         {control}
-        {onPour && <IconButton label={`Pour ${title} again`} icon="arrow-counterclockwise" onClick={onPour} />}
+        {onPour && <IconButton label={`Pour ${title} again`} icon="undo" onClick={onPour} />}
       </header>
       {children}
     </section>
@@ -260,7 +271,8 @@ export function Card({ title, subtitle, icon, busy, control, onPour, accent, cla
 
 /** An icon from the library. Its weight stays even at small sizes. */
 export function Glyph({ name, size = 17 }: { name: IconName; size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={size < 13 ? 3.2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[name]} /></svg>;
+  const [line, solid] = ICONS[name] as readonly [string, string?];
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={size < 13 ? 2.4 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={line} />{solid && <path d={solid} fill="currentColor" stroke="none" />}</svg>;
 }
 
 export function IconButton({ label, icon, onClick }: { label: string; icon: IconName; onClick: () => void }) {
@@ -315,7 +327,7 @@ export function Trace({ steps, follow, open: shown }: { steps: Step[]; follow?: 
         return (
           <li key={s.title} data-state={state} style={s.tone ? hue(s.tone) : undefined}>
             <button type="button" aria-expanded={open} aria-controls={`${id}-${i}`} onClick={() => setPicked((p) => ({ ...p, [i]: !open }))}>
-              <span className="gx-dot" aria-hidden>{state === "done" && <Glyph name="checkmark" size={11} />}</span>
+              <span className="gx-dot" aria-hidden>{state === "done" && <Glyph name="check" size={11} />}</span>
               <span>{s.title}</span>{s.note && <em>{s.note}</em>}<Glyph name="chevron-down" size={14} />
             </button>
             <div id={`${id}-${i}`} className="gx-fold" data-open={open} inert={!open}><ul>
@@ -368,4 +380,78 @@ export function Reading({ x, y, children }: { x: number; y: number; children: Re
       <b style={{ top: `calc(${y * 100}% - 42px)`, transform: `translateX(${x < 0.2 ? "-14px" : x > 0.8 ? "calc(-100% + 14px)" : "-50%"})` }}>{children}</b>
     </div>
   );
+}
+
+/* ---------- parts shared by the newer cards ---------- */
+
+interface BarsProps {
+  values: number[];
+  /** The bars that matter, drawn solid. */
+  lit?: number[];
+  /** A colour of sand for each bar. Defaults to plain, with lit bars in the accent. */
+  tone?: (i: number) => Tone;
+  /** Bars grow both ways from the middle, like a voice. */
+  mirror?: boolean;
+  /** Top of the scale. Defaults to the largest value. */
+  max?: number;
+  grains?: number;
+  /** Width of a bar as a share of its slot. */
+  fill?: number;
+  className?: string;
+  height?: number;
+  children?: ReactNode;
+}
+/** A row of bars poured in sand. Changing `values` slides the grains to their new places. */
+export function Bars({ values, lit = [], tone, mirror, max, grains = 6000, fill = 0.62, className, height, children }: BarsProps) {
+  // Rebuilt only when what it draws changes, so a new array with the same numbers leaves the sand alone.
+  const key = JSON.stringify([values, lit, values.map((_, i) => tone?.(i) ?? -1), mirror, max, fill]);
+  const layout = useMemo<Layout>(() => (w, h, put, count) => {
+    const top = (max ?? Math.max(...values, 1)) * 1.04, step = w / values.length, each = Math.floor(count / values.length), wide = Math.max(2, Math.min(40, step * fill));
+    return values.map((v, k) => {
+      const on = lit.includes(k), t: Tone = tone ? tone(k) : on ? 1 : 0, tall = Math.max(2, (Math.min(v, top) / top) * (mirror ? h / 2 : h)), x = k * step + (step - wide) / 2, n = Math.round((each * tall) / (mirror ? h / 2 : h));
+      for (let j = 0; j < n; j++) {
+        const i = k * each + j, [a, b] = dice(i), y = mirror ? h / 2 + (b - 0.5) * 2 * tall : h - b * tall;
+        put(i, x + a * (wide - 1.2), y, t, on || tone ? 0.55 + 0.45 * b : 0.28 + 0.34 * b);
+      }
+      return mirror ? undefined : { points: [x + 1, h - tall, x + wide - 1, h - tall], tone: t, width: 2, alpha: on ? 1 : 0.45 };
+    }).filter((s): s is NonNullable<typeof s> => !!s);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Plot layout={layout} grains={grains} className={className} height={height}>{children}</Plot>;
+}
+
+/** One line in a list: something to lead with, a title and a note, and something at the end. Give it `onClick` to make it a button. */
+export function Row({ lead, title, note, end, on, tone, onClick, label }: { lead?: ReactNode; title: ReactNode; note?: ReactNode; end?: ReactNode; on?: boolean; tone?: Tone; onClick?: () => void; label?: string }) {
+  const body = <>{lead}<span className="gx-row-text"><b>{title}</b>{note && <small>{note}</small>}</span>{end}</>;
+  return (
+    <li className="gx-row" data-on={on} style={tone === undefined ? undefined : hue(tone)}>
+      {onClick ? <button type="button" aria-pressed={on} aria-label={label} onClick={onClick}>{body}</button> : <div>{body}</div>}
+    </li>
+  );
+}
+
+/** A small status word in colour: 4 is fine, 2 needs a look, 5 went wrong, 1 is the accent. */
+export function Tag({ tone = 0, icon, children }: { tone?: Tone; icon?: IconName; children: ReactNode }) {
+  return <span className="gx-tag" style={hue(tone)}>{icon && <Glyph name={icon} size={12} />}{children}</span>;
+}
+
+/** Figures side by side, each with its label above. */
+export function Stats({ items }: { items: { label: string; value: ReactNode; tone?: Tone }[] }) {
+  return <dl className="gx-stats">{items.map((s) => <div key={s.label} style={s.tone === undefined ? undefined : hue(s.tone)}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>;
+}
+
+/** Parts of one whole on a bar, with a key under it. */
+export function Meter({ parts, total, label }: { parts: { label: string; value: number; tone: Tone }[]; total: number; label: string }) {
+  return (
+    <div className="gx-meter2">
+      <div role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${Math.round((p.value / total) * 100)}%`).join(", ")}`}>
+        {parts.map((p) => <i key={p.label} style={{ ...hue(p.tone), width: `${(p.value / total) * 100}%` }} />)}
+      </div>
+      <ul>{parts.map((p) => <li key={p.label} style={hue(p.tone)}><i />{p.label}</li>)}</ul>
+    </div>
+  );
+}
+
+/** A button that does the card's main job. `solid` is the one to press. */
+export function Act({ children, onClick, solid, icon, disabled, label }: { children?: ReactNode; onClick?: () => void; solid?: boolean; icon?: IconName; disabled?: boolean; label?: string }) {
+  return <button type="button" className="gx-act" data-tone={solid ? "solid" : undefined} disabled={disabled} aria-label={label} onClick={onClick}>{icon && <Glyph name={icon} size={15} />}{children && <span>{children}</span>}</button>;
 }

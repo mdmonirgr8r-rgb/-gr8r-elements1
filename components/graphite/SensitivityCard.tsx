@@ -37,7 +37,7 @@ export function SensitivityCard({ accent }: { accent?: string }) {
     e.currentTarget.querySelectorAll("button")[next[0] * C + next[1]]?.focus();
   };
   return (
-    <Card title="Sensitivity" subtitle="Growth down, discount rate across" icon="square-grid" accent={accent} onPour={again}
+    <Card title="Sensitivity" subtitle="Growth down, discount rate across" icon="grid" accent={accent} onPour={again}
       control={<Segmented label="Case" options={CASES} value={which} onChange={setWhich} />}>
       <div className="gx-well gx-chart gx-heat">
         <Plot layout={layout} grains={11000} pour={pour}>

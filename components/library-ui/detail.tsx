@@ -5,7 +5,8 @@ import { CodeBlock } from '@/components/gr8r/code-block';
 import { local } from '@/lib/client/app';
 import { bySlug, type LibraryItem } from '@/lib/content/agentic';
 import { CollectMenu, FavoriteButton } from '../library/marks';
-import { Icon } from './live';
+import { I } from '../ui';
+
 import { Studio, type SourceFile } from './studio';
 
 export type { SourceFile };
@@ -13,19 +14,19 @@ export type { SourceFile };
 export function DetailHead({ item }: { item: LibraryItem }) {
   return (
     <header className="mb-6">
-      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-muted"><Link href="/components" className="hover:text-ink">Components</Link><Icon n="chevron-down" size={12} className="-rotate-90" /><Link href={`/components?group=${item.category}`} className="hover:text-ink">{item.group}</Link></nav>
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-muted"><Link href="/components" className="hover:text-ink">Components</Link><span className="-rotate-90"><I n="chevron-down" size={12} /></span><Link href={`/components?group=${item.category}`} className="hover:text-ink">{item.group}</Link></nav>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0"><h1 className="text-[30px] leading-9 font-medium tracking-[-0.03em]">{item.name}</h1><p className="mt-2 max-w-[62ch] text-[15px] leading-6 text-muted">{item.note}</p></div>
-        <div className="flex items-center gap-1.5"><FavoriteButton item={{ kind: 'component', id: item.id }} name={item.name} className="!h-9 !w-9 border border-line" /><CollectMenu items={[{ kind: 'component', id: item.id }]} triggerClass="btn btn-line btn-sm !h-9" trigger={<><Icon n="plus" size={15} />Add to collection</>} /></div>
+        <div className="flex items-center gap-1.5"><FavoriteButton item={{ kind: 'component', id: item.id }} name={item.name} className="!h-9 !w-9 border border-line" /><CollectMenu items={[{ kind: 'component', id: item.id }]} triggerClass="btn btn-line btn-sm !h-9" trigger={<><I n="plus" size={15} />Add to collection</>} /></div>
       </div>
     </header>
   );
 }
 
 /** The card in its canvas, then everything a person needs to use it. */
-export function Detail({ item, files }: { item: LibraryItem; files: SourceFile[] }) {
+export function Detail({ item, files, native }: { item: LibraryItem; files: SourceFile[]; native?: SourceFile[] }) {
   useEffect(() => { local.set((x) => ({ recentComponents: [item.id, ...x.recentComponents.filter((i) => i !== item.id)].slice(0, 24) })); }, [item.id]);
-  return <><Studio item={item} files={files} /><Sections item={item} files={files} /></>;
+  return <><Studio item={item} files={files} native={native} /><Sections item={item} files={files} /></>;
 }
 
 const S = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-32 border-t border-hairline py-9 first:border-0"><h2 id={`${id}-h`} className="mb-3 text-lg font-medium tracking-tight">{title}</h2>{children}</section>;
@@ -47,8 +48,8 @@ function Sections({ item, files }: { item: LibraryItem; files: SourceFile[] }) {
         <S id="responsive" title="Responsive behavior"><P>{item.notes.responsive}</P><ul className="mt-3 grid list-disc gap-1 pl-5 text-sm text-muted">{RULES.map((r) => <li key={r}>{r}</li>)}</ul></S>
         <S id="motion" title="Motion"><P>{item.notes.motion}</P><p className="hint mt-3">The sand sleeps as soon as it is still, and stops while the card is off screen.</p></S>
         <S id="accessibility" title="Accessibility"><P>{item.notes.a11y}</P>{item.notes.keys && <dl className="mt-4 max-w-2xl divide-y divide-line border-y border-line text-sm">{Object.entries(item.notes.keys).map(([k, v]) => <div key={k} className="grid gap-1 py-2 sm:grid-cols-[180px_1fr]"><dt className="font-mono text-xs leading-5">{k}</dt><dd className="text-muted">{v}</dd></div>)}</dl>}</S>
-        <S id="usage" title="Usage guidelines"><P>{item.notes.use}</P>{item.simulated && <p className="mt-3 flex max-w-[68ch] gap-2 rounded-lg bg-subtle px-3 py-2.5 text-sm text-muted"><Icon n="exclamationmark" size={15} className="mt-0.5" />{item.simulated}</p>}<p className="hint mt-3">All numbers in the preview are samples.</p></S>
-        <S id="related" title="Related components"><ul className="grid gap-x-6 sm:grid-cols-2">{related.map((r) => <li key={r.id} className="border-b border-line"><Link href={`/components/${r.slug}`} className="flex items-center gap-3 py-2.5 hover:text-accent-deep"><Icon n={r.icon} size={16} className="text-muted" /><span className="min-w-0"><span className="text-sm font-medium">{r.name}</span><span className="hint block truncate">{r.note}</span></span></Link></li>)}</ul></S>
+        <S id="usage" title="Usage guidelines"><P>{item.notes.use}</P>{item.simulated && <p className="mt-3 flex max-w-[68ch] gap-2 rounded-lg bg-subtle px-3 py-2.5 text-sm text-muted"><span className="mt-0.5"><I n="alert-triangle" size={15} /></span>{item.simulated}</p>}<p className="hint mt-3">All numbers in the preview are samples.</p></S>
+        <S id="related" title="Related components"><ul className="grid gap-x-6 sm:grid-cols-2">{related.map((r) => <li key={r.id} className="border-b border-line"><Link href={`/components/${r.slug}`} className="flex items-center gap-3 py-2.5 hover:text-accent-deep"><span className="text-muted"><I n={r.icon} size={16} /></span><span className="min-w-0"><span className="text-sm font-medium">{r.name}</span><span className="hint block truncate">{r.note}</span></span></Link></li>)}</ul></S>
         <nav aria-label="Next components" className="flex justify-between gap-4 border-t border-line pt-5 text-sm font-medium">{prev ? <Link href={`/components/${prev.slug}`} className="hover:text-accent-deep"><span className="hint block font-normal">Previous</span>{prev.name}</Link> : <span />}{next && <Link href={`/components/${next.slug}`} className="text-right hover:text-accent-deep"><span className="hint block font-normal">Next</span>{next.name}</Link>}</nav>
       </div>
     </div>

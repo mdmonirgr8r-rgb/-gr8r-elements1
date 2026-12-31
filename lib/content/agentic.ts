@@ -1,9 +1,34 @@
 import type { IconName } from '@/components/graphite/icons';
+import { MORE } from './agentic-more';
 
 /** The AI UI agentic component library: the Graphite cards in components/graphite. */
-export const CATEGORIES = { agents: 'Agents', workflow: 'Workflow', settings: 'Settings', money: 'Money' } as const;
+export const CATEGORIES = {
+  agents: 'Agents', workflow: 'Workflow', memory: 'Memory', tools: 'Tools and apps', voice: 'Voice', research: 'Research', code: 'Code',
+  data: 'Data', schedule: 'Schedule', inbox: 'Inbox', safety: 'Safety', evals: 'Evals and cost', docs: 'Documents', settings: 'Settings', money: 'Money',
+} as const;
 export type Category = keyof typeof CATEGORIES;
-export const CATEGORY_ICON: Record<Category, IconName> = { agents: 'robot', workflow: 'flow-chart', settings: 'sliders', money: 'coins' };
+export const CATEGORY_ICON: Record<Category, IconName> = {
+  agents: 'robot', workflow: 'workflow', memory: 'brain', tools: 'plug', voice: 'microphone', research: 'globe', code: 'code',
+  data: 'database', schedule: 'calendar', inbox: 'inbox', safety: 'shield', evals: 'gauge', docs: 'file-text', settings: 'sliders', money: 'coins',
+};
+/** One line on what each group is for, shown above its cards. */
+export const CATEGORY_ABOUT: Record<Category, string> = {
+  agents: 'Talk to an agent and watch it work.',
+  workflow: 'Wire steps together and see how past runs went.',
+  memory: 'What the agent keeps about people, and how much room it has left.',
+  tools: 'The apps an agent can reach, what it sends and how often.',
+  voice: 'Calls, transcripts and the voice the agent speaks in.',
+  research: 'Answers built from sources you can open and check.',
+  code: 'Reviews, commands and tests run by a coding agent.',
+  data: 'Plain questions about your data, and what stands out in it.',
+  schedule: 'When the agent works, what is coming up and what to prepare.',
+  inbox: 'Mail sorted, summed up and answered, with you pressing send.',
+  safety: 'Rules, masking and risk checks that keep a person in charge.',
+  evals: 'How well the agent does, what it costs and how fast it is.',
+  docs: 'Long files read, pulled apart and compared.',
+  settings: 'Limits and looks for the agent and its cards.',
+  money: 'Payments and forecasts an agent prepares for you to approve.',
+};
 
 /** A number a person can change in the preview. `name` is the property it sets. */
 export interface Control { name: string; label: string; min: number; max: number; step: number; value: number; unit?: string }
@@ -38,7 +63,7 @@ const MOTION = 'Sand pours in when the card first appears, flies off under the p
 type Raw = Omit<LibraryItem, 'id' | 'group' | 'words'>;
 const RAW: Raw[] = [
   {
-    slug: 'assistant', name: 'Assistant', component: 'AssistantCard', category: 'agents', icon: 'chat-sparkle', sand: 'A little',
+    slug: 'assistant', name: 'Assistant', component: 'AssistantCard', category: 'agents', icon: 'message-sparkle', sand: 'A little',
     note: 'A chat over your own files. It shows each step while it thinks, then folds them away behind the answer.',
     simulated: 'The answers come from a small function inside the card. Swap reply() for a call to your own model.',
     props: [ACCENT],
@@ -83,7 +108,7 @@ const RAW: Raw[] = [
     },
   },
   {
-    slug: 'workflow', name: 'Workflow', component: 'FlowCard', category: 'workflow', icon: 'flow-chart', sand: 'Full', wide: true,
+    slug: 'workflow', name: 'Workflow', component: 'FlowCard', category: 'workflow', icon: 'workflow', sand: 'Full', wide: true,
     note: 'A workflow you can rewire. Pull a cable out and the power goes; plug it in and the node lights up.',
     props: [ACCENT],
     notes: {
@@ -95,7 +120,7 @@ const RAW: Raw[] = [
     },
   },
   {
-    slug: 'runs', name: 'Runs', component: 'RunsCard', category: 'workflow', icon: 'list-bullet', sand: 'Full',
+    slug: 'runs', name: 'Runs', component: 'RunsCard', category: 'workflow', icon: 'list', sand: 'Full',
     note: 'Every past run as a column of sand. Pick one to see where the time went, and run a failed one again.',
     simulated: 'Run again replays a sound run. Connect it to your own runner.',
     props: [
@@ -141,7 +166,7 @@ const RAW: Raw[] = [
     },
   },
   {
-    slug: 'allocation', name: 'Allocation', component: 'AllocationCard', category: 'settings', icon: 'chart-pie', sand: 'Full',
+    slug: 'allocation', name: 'Allocation', component: 'AllocationCard', category: 'settings', icon: 'pie-chart', sand: 'Full',
     note: 'Portfolio weights as a ring. Every grain keeps its place on the circle, so only the borders move when the grouping changes.',
     controls: [{ name: 'total', label: 'Portfolio, millions', min: 10, max: 900, step: 0.1, value: 248.6, unit: '$' }],
     props: [
@@ -170,7 +195,7 @@ const RAW: Raw[] = [
     },
   },
   {
-    slug: 'sensitivity', name: 'Sensitivity', component: 'SensitivityCard', category: 'money', icon: 'square-grid', sand: 'Full',
+    slug: 'sensitivity', name: 'Sensitivity', component: 'SensitivityCard', category: 'money', icon: 'grid', sand: 'Full',
     note: 'Two assumptions in one table. More sand in a cell means a share is worth more.',
     props: [ACCENT],
     notes: {
@@ -182,7 +207,7 @@ const RAW: Raw[] = [
     },
   },
   {
-    slug: 'monte-carlo', name: 'Monte Carlo', component: 'MonteCarloCard', category: 'money', icon: 'histogram', sand: 'Full',
+    slug: 'monte-carlo', name: 'Monte Carlo', component: 'MonteCarloCard', category: 'money', icon: 'area-chart', sand: 'Full',
     note: 'Spread of simulated values. Every grain is one run, dropped onto its result.',
     props: [ACCENT],
     notes: {
@@ -194,7 +219,7 @@ const RAW: Raw[] = [
     },
   },
   {
-    slug: 'revenue', name: 'Revenue', component: 'RevenueCard', category: 'money', icon: 'chart-bar', sand: 'Full',
+    slug: 'revenue', name: 'Revenue', component: 'RevenueCard', category: 'money', icon: 'bar-chart', sand: 'Full',
     note: 'Quarterly revenue. The chosen bar runs out below into what it was spent on.',
     props: [
       { name: 'quarters', type: 'Quarter[]', value: 'Twelve sample quarters', about: 'Pass twelve: the last eight are shown, the first four give the change on the year.' },
@@ -222,7 +247,7 @@ const RAW: Raw[] = [
   },
 ];
 
-export const AGENTIC: LibraryItem[] = RAW.map((r) => ({ ...r, id: `graphite-${r.slug}`, group: CATEGORIES[r.category], words: `${r.name} ${r.note} ${r.component} ${CATEGORIES[r.category]} graphite agentic card component`.toLowerCase() }));
+export const AGENTIC: LibraryItem[] = [...RAW, ...MORE].map((r) => ({ ...r, id: `graphite-${r.slug}`, group: CATEGORIES[r.category], words: `${r.name} ${r.note} ${r.component} ${CATEGORIES[r.category]} graphite agentic card component`.toLowerCase() }));
 export const bySlug = new Map(AGENTIC.map((i) => [i.slug, i]));
 
 /** Every word has to appear. A name that begins with the words comes first. */

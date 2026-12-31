@@ -43,7 +43,7 @@ export function RevenueCard({ quarters = QUARTERS, accent }: { quarters?: Quarte
     });
   }, [q, most]);
   return (
-    <Card title="Revenue" subtitle="And where each quarter went" icon="chart-bar" accent={accent} onPour={again}>
+    <Card title="Revenue" subtitle="And where each quarter went" icon="bar-chart" accent={accent} onPour={again}>
       <div className="gx-well gx-chart gx-bars">
         <Plot layout={layout} grains={8600} pour={pour}>
           <YAxis ticks={[1000, 750, 500, 250, 0].map((v) => ({ at: 1 - v / TOP, label: v === 1000 ? "$1B" : v ? `$${v}M` : "0" }))} />

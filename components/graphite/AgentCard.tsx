@@ -49,7 +49,7 @@ export function AgentCard({ accent }: { accent?: string }) {
   return (
     <Card title="Agent run" subtitle={done ? `Finished in ${TOTAL.toFixed(1)} seconds` : `${TASKS[now].title}, ${wait} ${wait === 1 ? "second" : "seconds"} left`} icon="robot" accent={accent}
       control={<><span className="gx-status" data-on={!done && !paused}>{done ? "Done" : paused ? "Paused" : "Running"}</span>
-        <IconButton label={done ? "Run again" : paused ? "Resume" : "Pause"} icon={done ? "arrow-counterclockwise" : paused ? "play" : "pause"} onClick={() => { if (done) { setClock(0); setPicked(null); } else setPaused((p) => !p); }} /></>}>
+        <IconButton label={done ? "Run again" : paused ? "Resume" : "Pause"} icon={done ? "undo" : paused ? "play" : "pause"} onClick={() => { if (done) { setClock(0); setPicked(null); } else setPaused((p) => !p); }} /></>}>
       <div ref={box} className="gx-well gx-meter">
         <Plot layout={layout} grains={7800}>
           {!done && <span className="gx-front" style={{ ...hue(toneOf(now)), left: `${(clock / TOTAL) * 100}%` }} />}

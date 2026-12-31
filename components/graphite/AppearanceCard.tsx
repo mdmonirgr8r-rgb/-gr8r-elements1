@@ -13,7 +13,7 @@ const COLORS: { name: string; tone: Tone }[] = [{ name: "Blue", tone: 6 }, { nam
 export interface Appearance { theme: Theme; color: string; text: number; corners: number; sand: number; still: boolean }
 const DEFAULT: Appearance = { theme: "Auto", color: "Violet", text: 100, corners: 100, sand: 70, still: false };
 const SLIDERS: { key: "text" | "corners" | "sand"; label: string; icon: IconName; min: number; max: number }[] = [
-  { key: "text", label: "Text size", icon: "text-format", min: 80, max: 130 },
+  { key: "text", label: "Text size", icon: "type", min: 80, max: 130 },
   { key: "corners", label: "Corners", icon: "crop", min: 0, max: 130 },
   { key: "sand", label: "Sand", icon: "mountain", min: 10, max: 100 },
 ];

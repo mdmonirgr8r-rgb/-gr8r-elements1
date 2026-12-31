@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -22,7 +22,14 @@ function filesOf(component: string): SourceFile[] {
   return out;
 }
 
+/** The React Native version, when one exists: the card, then the kit and theme it uses. */
+function nativeOf(component: string): SourceFile[] {
+  const dir = path.join(process.cwd(), 'native/graphite');
+  if (!existsSync(path.join(dir, `${component}.tsx`))) return [];
+  return [`${component}.tsx`, 'kit.tsx', 'theme.ts'].map((name) => ({ name, code: readFileSync(path.join(dir, name), 'utf8') }));
+}
+
 export default async function Page({ params }: P) {
   const item = bySlug.get((await params).id); if (!item) notFound();
-  return <><DetailHead item={item} /><Detail key={item.id} item={item} files={filesOf(item.component)} /></>;
+  return <><DetailHead item={item} /><Detail key={item.id} item={item} files={filesOf(item.component)} native={nativeOf(item.component)} /></>;
 }
