@@ -1,6 +1,7 @@
 'use client';
 import { useState, type CSSProperties } from 'react';
 import { I } from '../ui';
+import { person } from './people';
 
 /** Tinted pairs: a soft fill and a deep ink of the same hue. A name always maps to the same pair. */
 const TONES = [['#ffe4da', '#b8330c'], ['#fcebc7', '#8a5200'], ['#d8f1e4', '#11704b'], ['#dce8ff', '#1d56c4'], ['#e9e2ff', '#5236c9'], ['#ffe1ee', '#a82a64'], ['#e5e8ee', '#414b60'], ['#d5f1f3', '#0a6f7b']];
@@ -9,11 +10,12 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 export const toneOf = (name: string) => TONES[hash(name) % TONES.length];
 
 export type Presence = 'online' | 'away' | 'busy' | 'offline';
-export function Avatar({ name, size = 40, presence, square, icon, speaking, style }: { name: string; size?: number; presence?: Presence; square?: boolean; icon?: string; speaking?: boolean; style?: CSSProperties }) {
-  const [bg, fg] = toneOf(name), small = size < 24;
+/** A person's photo when there is one, tinted initials when there is not. Icons stand in for teams and bots. */
+export function Avatar({ name, size = 40, presence, square, icon, speaking, photo = true, style }: { name: string; size?: number; presence?: Presence; square?: boolean; icon?: string; speaking?: boolean; photo?: boolean; style?: CSSProperties }) {
+  const [bg, fg] = toneOf(name), small = size < 24, src = photo && !icon ? person(name)?.photo : undefined;
   return <span role="img" aria-label={[name, presence, speaking && 'speaking'].filter(Boolean).join(', ')} className="k-av" data-sq={square || !!icon} data-speak={speaking}
     style={{ width: size, height: size, fontSize: Math.round(size * (small ? .42 : .36)), background: bg, color: fg, ['--d' as string]: `${Math.max(7, Math.round(size * .27))}px`, ...style }}>
-    {icon ? <I n={icon} size={Math.round(size * .5)} style="duotone" color={fg} /> : <span aria-hidden>{small ? initials(name)[0] : initials(name)}</span>}
+    {src ? <img src={src} alt="" width={size} height={size} loading="lazy" draggable={false} className="k-av-img" /> : icon ? <I n={icon} size={Math.round(size * .5)} style="duotone" color={fg} /> : <span aria-hidden>{small ? initials(name)[0] : initials(name)}</span>}
     {presence && <i className="k-av-dot" data-s={presence} aria-hidden />}
   </span>;
 }
@@ -33,21 +35,22 @@ export function AgentOrb({ state = 'idle', size = 44 }: { state?: AgentState; si
   </span>;
 }
 
-const TEAM = ['Lena Ortiz', 'Sam Rahman', 'Theo Marsh', 'Ayla Chen', 'Noor Haddad', 'Ravi Kumar', 'Mira Holt', 'Jonas Berg'];
+const TEAM = ['Lena Ortiz', 'Peter Hale', 'Sofia Reyes', 'Omar Haddad', 'Iris Lind', 'Kai Santos', 'Emma Novak', 'Daniel Weiss'];
 const SIZES = [20, 24, 32, 40, 52, 64];
 const PRES: [Presence][] = [['online'], ['away'], ['busy'], ['offline']];
 
 export function AvatarDemo() {
-  const [sq, setSq] = useState(false), [talk, setTalk] = useState(1);
+  const [sq, setSq] = useState(false), [talk, setTalk] = useState(1), [card, setCard] = useState(false), lena = person('Lena Ortiz')!;
   return <div className="k-sheetset">
     <section className="k-sheet"><div className="k-sheet-head"><h5>Sizes</h5><div className="k-seg k-seg-sm" role="radiogroup" aria-label="Shape"><span className="k-seg-thumb" style={{ transform: sq ? 'translateX(100%)' : 'none' }} />{([['Round', false], ['Square', true]] as const).map(([l, v]) => <button key={l} role="radio" aria-checked={sq === v} onClick={() => setSq(v)}>{l}</button>)}</div></div>
       <div className="k-av-row" style={{ alignItems: 'flex-end', justifyContent: 'space-between' }}>{SIZES.map((s, i) => <Avatar key={s} name={TEAM[i]} size={s} square={sq} />)}</div></section>
-    <section className="k-sheet"><div className="k-sheet-head"><h5>Presence</h5><h5>Group</h5></div><div className="k-av-row" style={{ justifyContent: 'space-between' }}><div className="k-av-row" style={{ gap: 10 }}>{PRES.map(([p], i) => <Avatar key={p} name={TEAM[i + 2]} size={34} presence={p} square={sq} />)}</div><AvatarStack names={TEAM} size={32} /></div></section>
-    <section className="k-sheet"><h5>In a call</h5>
-      <div className="k-call">{TEAM.slice(0, 4).map((n, i) => <button key={n} className="k-call-p k-press" aria-pressed={talk === i} onClick={() => setTalk(i)}><Avatar name={n} size={40} speaking={talk === i} square={sq} /><span>{n.split(' ')[0]}</span></button>)}
-        <span className="k-call-p"><Avatar name="Design team" icon="palette" size={40} /><span>Design</span></span><span className="k-call-p"><Avatar name="Billing bot" icon="robot" size={40} /><span>Billing</span></span></div>
-    </section>
-    <p className="k-line">Assigned to <span className="k-chip"><Avatar name="Lena Ortiz" size={18} />Lena Ortiz</span> and <span className="k-chip"><AgentOrb size={18} state="working" />Scout</span></p>
+    <section className="k-sheet"><div className="k-sheet-head"><h5>Presence</h5><h5>Group</h5></div><div className="k-av-row" style={{ justifyContent: 'space-between' }}><div className="k-av-row" style={{ gap: 10 }}>{PRES.map(([p], i) => <Avatar key={p} name={TEAM[i + 2]} size={34} presence={p} square={sq} />)}</div><AvatarStack names={TEAM} size={30} /></div></section>
+    <section className="k-sheet"><div className="k-sheet-head"><h5>In a call</h5><h5>No photo</h5></div>
+      <div className="k-av-row" style={{ justifyContent: 'space-between' }}><div className="k-av-row" style={{ gap: 6 }}>{TEAM.slice(0, 4).map((n, i) => <button key={n} className="k-call-p k-press" aria-pressed={talk === i} aria-label={`${n}${talk === i ? ', speaking' : ''}`} onClick={() => setTalk(i)}><Avatar name={n} size={36} speaking={talk === i} square={sq} /></button>)}</div>
+        <div className="k-av-row" style={{ gap: 8 }}><Avatar name="Ravi Kumar" size={34} square={sq} /><Avatar name="Design team" icon="palette" size={34} /><Avatar name="Billing bot" icon="robot" size={34} /></div></div></section>
+    <p className="k-line">Assigned to <span className="k-hc-wrap" onMouseEnter={() => setCard(true)} onMouseLeave={() => setCard(false)}><button className="k-chip" onFocus={() => setCard(true)} onBlur={() => setCard(false)}><Avatar name="Lena Ortiz" size={20} />Lena Ortiz</button>
+      {card && <span className="k-hc" role="tooltip"><Avatar name="Lena Ortiz" size={40} presence="online" /><span><b>{lena.name}</b><small>{lena.role}, Lisbon</small><small className="k-hc-time"><I n="clock" size={12} />4:12 pm local time</small></span></span>}</span>
+      and <span className="k-chip"><AgentOrb size={20} state="working" />Scout</span></p>
   </div>;
 }
 
