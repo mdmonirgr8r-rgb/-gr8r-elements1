@@ -12,7 +12,13 @@ export interface Shape {
   /** Region cut away from b, s, d and f (makes room for a badge). */ k?: string;
   /** With a status: free strokes of the base drawing, trimmed by k. */ ho?: string;
   /** With a status: free solid marks of the base drawing, trimmed by k. */ hg?: string;
+  /** The clear space goes round the status as a whole instead of into its notches. */ u?: 1;
   /** Secondary shape overlaps and occludes the main one. */ x?: 1;
+  /** The status, by the name of its master drawing. */ m?: string;
+  /** Already fitted to the grid: this is the drawing all styles share. */ p?: 1;
+  /** How closed parts inside the main one read in a solid: an opening, or a line around a solid middle. */ as?: Record<number, 'open' | 'ring'>;
+  /** Lines that show only as cuts in a solid. */ cut?: string;
+  /** With a status: the strokes of an object that is made of strokes alone, before any were cut. They decide its weight. */ all?: string;
 }
 export type AnimationId =
   | 'ring' | 'beat' | 'spin' | 'bounce' | 'nudge-right' | 'nudge-left' | 'nudge-up' | 'nudge-down'

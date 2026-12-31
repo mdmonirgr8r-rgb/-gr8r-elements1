@@ -1,0 +1,252 @@
+{
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#101010",
+      "$description": "Page"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#191919",
+      "$description": "Cards, fields, menus"
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "#151515",
+      "$description": "Headers and quiet areas inside a card"
+    },
+    "sunken": {
+      "$type": "color",
+      "$value": "#121212",
+      "$description": "Code, logs, tracks"
+    },
+    "well": {
+      "$type": "color",
+      "$value": "#121213",
+      "$description": "The tray that plates stand in"
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "#242424"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#303030"
+    },
+    "line-strong": {
+      "$type": "color",
+      "$value": "#474747",
+      "$description": "Borders of fields and buttons"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#f5f5f5",
+      "$description": "Text"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#a1a1aa",
+      "$description": "Second text"
+    },
+    "faint": {
+      "$type": "color",
+      "$value": "#96969f",
+      "$description": "Third text, still 4.5 to 1"
+    },
+    "inverse": {
+      "$type": "color",
+      "$value": "#f5f5f5",
+      "$description": "Primary buttons"
+    },
+    "on-inverse": {
+      "$type": "color",
+      "$value": "#141414"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#ff5538",
+      "$description": "Selection, focus, the running step"
+    },
+    "on-accent": {
+      "$type": "color",
+      "$value": "#1a0702"
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "#33170f"
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "#ff7a5c"
+    },
+    "overlay": {
+      "$type": "color",
+      "$value": "#00000099"
+    },
+    "idle": {
+      "$type": "color",
+      "$value": "#a0a0a8"
+    },
+    "idle-soft": {
+      "$type": "color",
+      "$value": "#242427"
+    },
+    "thinking": {
+      "$type": "color",
+      "$value": "#b19cf5"
+    },
+    "thinking-soft": {
+      "$type": "color",
+      "$value": "#241d3a"
+    },
+    "running": {
+      "$type": "color",
+      "$value": "#7fb0f7"
+    },
+    "running-soft": {
+      "$type": "color",
+      "$value": "#13243c"
+    },
+    "waiting": {
+      "$type": "color",
+      "$value": "#e9b04c"
+    },
+    "waiting-soft": {
+      "$type": "color",
+      "$value": "#32250d"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#55c79a"
+    },
+    "success-soft": {
+      "$type": "color",
+      "$value": "#0f2b20"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "#f58b80"
+    },
+    "error-soft": {
+      "$type": "color",
+      "$value": "#391613"
+    },
+    "data-1": {
+      "$type": "color",
+      "$value": "#857dfa",
+      "$description": "Checked with the palette validator, in this order"
+    },
+    "data-2": {
+      "$type": "color",
+      "$value": "#e2723c"
+    },
+    "data-3": {
+      "$type": "color",
+      "$value": "#27a58c"
+    },
+    "data-4": {
+      "$type": "color",
+      "$value": "#b98a1e"
+    },
+    "data-5": {
+      "$type": "color",
+      "$value": "#9474e6"
+    },
+    "data-6": {
+      "$type": "color",
+      "$value": "#d85a93"
+    },
+    "grid": {
+      "$type": "color",
+      "$value": "#262626"
+    },
+    "hairline": {
+      "$type": "color",
+      "$value": "#242424",
+      "$description": "Lines inside a card, and around quiet cards"
+    },
+    "aura-1": {
+      "$type": "color",
+      "$value": "#ff8a4d",
+      "$description": "Light around what is active: orange. Never for text"
+    },
+    "aura-2": {
+      "$type": "color",
+      "$value": "#e8946a",
+      "$description": "Light around what is active: peach. Never for text"
+    },
+    "aura-3": {
+      "$type": "color",
+      "$value": "#f07fb4",
+      "$description": "Light around what is active: pink. Never for text"
+    },
+    "aura-4": {
+      "$type": "color",
+      "$value": "#a48bff",
+      "$description": "Light around what is active: lavender. Never for text"
+    },
+    "aura-5": {
+      "$type": "color",
+      "$value": "#6f9dff",
+      "$description": "Light around what is active: blue. Never for text"
+    },
+    "aura-6": {
+      "$type": "color",
+      "$value": "#8f74ff",
+      "$description": "Light around what is active: violet. Never for text"
+    },
+    "aura-7": {
+      "$type": "color",
+      "$value": "#3fae8c",
+      "$description": "Light around what is active: sea green. Never for text"
+    },
+    "aura-8": {
+      "$type": "color",
+      "$value": "#8fb85a",
+      "$description": "Light around what is active: leaf. Never for text"
+    },
+    "success-bar": {
+      "$type": "color",
+      "$value": "#3fae83",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "error-bar": {
+      "$type": "color",
+      "$value": "#e8685c",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "waiting-bar": {
+      "$type": "color",
+      "$value": "#d99a35",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "running-bar": {
+      "$type": "color",
+      "$value": "#6a97f5",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "thinking-bar": {
+      "$type": "color",
+      "$value": "#9c82ee",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "guest-1": {
+      "$type": "color",
+      "$value": "#f4d53a",
+      "$description": "Pointer of a guest"
+    },
+    "guest-2": {
+      "$type": "color",
+      "$value": "#f48ad6"
+    },
+    "guest-3": {
+      "$type": "color",
+      "$value": "#7db6ff"
+    },
+    "canvas": {
+      "$type": "color",
+      "$value": "#2b2c2f",
+      "$description": "The solid space behind a component. Never the color of a surface"
+    }
+  }
+}
