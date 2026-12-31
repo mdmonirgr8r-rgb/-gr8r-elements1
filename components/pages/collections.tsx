@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { GLYPH_MAP, type Glyph } from '@gr8rstudio/core';
 import { zipSync, strToU8 } from 'fflate';
 import { api, app, createCollection, fail, local, look, lookOptions, patchCollection, toast, type Collection, type Ref } from '@/lib/client/app';
-import { avatarSvg, parseAvatar } from '@/lib/content/avatars';
 import { SNIPPETS } from '@/lib/content/components';
 import { ILLUSTRATION_MAP, illustrationSvg } from '@/lib/content/illustrations';
 import { PALETTES } from '@/lib/content/palettes';
@@ -22,7 +21,6 @@ export function otherFiles(items: Ref[]) {
   const f: Record<string, Uint8Array> = {};
   for (const { kind, id } of items) {
     if (kind === 'illustration') { const i = ILLUSTRATION_MAP.get(id); if (i) f[`illustrations/${id}.svg`] = strToU8(illustrationSvg(i, i.tones, `lm-${id}-`, 960)); }
-    if (kind === 'avatar') { const a = parseAvatar(id); if (a) f[`avatars/${id}.svg`] = strToU8(avatarSvg(a, 512)); }
     if (kind === 'component') { const s = SNIPPETS.find((x) => x.id === id); if (s) { f[`components/${id}.html`] = strToU8(s.html); f[`components/${id}.css`] = strToU8(s.css); } }
     if (kind === 'palette') { const p = PALETTES.find((x) => x.id === id); if (p) f[`palettes/${id}.json`] = strToU8(JSON.stringify({ name: p.name, colors: p.colors }, null, 2)); }
   }

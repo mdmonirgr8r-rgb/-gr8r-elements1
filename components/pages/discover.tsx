@@ -2,8 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CATEGORIES, GLYPH_MAP, GLYPHS, renderIcon, searchGlyphs, STYLE_INFO, STYLES, type StyleId } from '@gr8rstudio/core';
-import { avatarId, seeded } from '@/lib/content/avatars';
-import { SNIPPETS } from '@/lib/content/components';
+import { CATEGORIES as LIB_CATS, ENTRIES } from '@/lib/content/library';
 import { CURATED, EDITOR, RELEASE, STAFF } from '@/lib/content/curated';
 import { ILLUSTRATIONS } from '@/lib/content/illustrations';
 import { MODELS } from '@/lib/content/models';
@@ -13,7 +12,7 @@ import { api, app, createCollection, fail, toast, type Ref } from '@/lib/client/
 import { FavoriteButton } from '../library/marks';
 import { ItemCard } from '../library/thumb';
 import { Chips, Empty, I, PageHead, Svg } from '../ui';
-const TYPES = ['Everything', 'Icons', 'Illustrations', '3D Assets', 'Avatars', 'Components', 'Palettes', 'Templates'] as const;
+const TYPES = ['Everything', 'Icons', 'Illustrations', '3D Assets', 'Components', 'Palettes', 'Templates'] as const;
 type T = (typeof TYPES)[number];
 const has = (q: string, ...s: string[]) => q.toLowerCase().split(/\s+/).every((w) => s.join(' ').toLowerCase().includes(w));
 const Head = ({ children, note, href }: { children: string; note?: string; href?: string }) => <div className="mt-12 mb-4 flex items-baseline gap-3"><h2 className="text-base font-semibold tracking-tight">{children}</h2>{note && <p className="hint max-sm:hidden">{note}</p>}{href && <Link href={href} className="ml-auto shrink-0 text-sm font-medium text-accent-deep hover:underline">See all</Link>}</div>;
@@ -29,8 +28,7 @@ function Results({ q, type, style, cat }: { q: string; type: T; style: StyleId |
   const icons = type === 'Icons' || type === 'Everything' ? searchGlyphs(GLYPHS, q, { category: cat || undefined }) : [], only = !!style || !!cat, rest: Ref[] = [], want = (t: T) => type === t || (type === 'Everything' && !only);
   if (want('Illustrations')) rest.push(...ILLUSTRATIONS.filter((i) => has(q, i.name, i.style, 'illustration', ...i.tags)).map((i) => ({ kind: 'illustration' as const, id: i.id })));
   if (want('3D Assets')) rest.push(...MODELS.filter((m) => has(q, m.name, m.kind, m.material, '3d')).map((m) => ({ kind: '3d' as const, id: m.id })));
-  if (want('Avatars') && has(q, 'avatar person people profile user')) rest.push(...Array.from({ length: type === 'Avatars' ? 24 : 4 }, (_, i) => ({ kind: 'avatar' as const, id: avatarId(seeded(i + 1, i % 3)) })));
-  if (want('Components')) rest.push(...SNIPPETS.filter((s) => has(q, s.name, s.group, s.note, 'component')).map((s) => ({ kind: 'component' as const, id: s.id })));
+  if (want('Components')) rest.push(...ENTRIES.filter((e) => has(q, e.name, e.note, LIB_CATS.find((c) => c.id === e.category)!.name, 'component')).map((e) => ({ kind: 'component' as const, id: e.id })));
   if (want('Palettes')) rest.push(...PALETTES.filter((p) => has(q, p.name, p.use, 'palette color')).map((p) => ({ kind: 'palette' as const, id: p.id })));
   if (want('Templates')) rest.push(...TEMPLATES.filter((t) => has(q, t.name, t.group, 'template')).map((t) => ({ kind: 'template' as const, id: t.id })));
   const s = style || 'line', params = new URLSearchParams({ ...(q && { q }), ...(cat && { category: cat }), ...(style && { style }) });
@@ -48,7 +46,7 @@ function Home() {
   return <><Head note="Hand-picked sets you can save as your own">Featured collections</Head>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{CURATED.map((c) => <article key={c.id} className="flex flex-col overflow-hidden rounded-lg border border-line"><Link href={`/studio/${c.icons[0]}?with=${c.icons.join(',')}&style=${c.style}`} aria-label={`Open ${c.title} in the studio`} className="grid grid-cols-3 place-items-center gap-y-5 px-8 py-7" style={{ background: c.tone }}>{c.icons.map((id) => <span key={id}>{art(id, c.style, 44, `f-${c.id}-${id}`, c.colors[0], c.colors[1])}</span>)}</Link><div className="flex items-center gap-3 border-t border-line p-3"><div className="min-w-0 flex-1"><h3 className="text-sm font-medium">{c.title}</h3><p className="hint truncate">{c.note}</p></div><button className="btn btn-line btn-sm" disabled={!ready} onClick={() => (user ? keep(c) : toast('Sign in to keep collections.', 'plain', { label: 'Sign in', href: '/signin' }))}>Save set</button></div></article>)}</div>
     <Head note="One favorite per style" href="/icons">Staff picks</Head><div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">{STAFF.map((s) => <Tile key={s.id} id={s.id} style={s.style} note={STYLE_INFO[s.style].name} />)}</div>
-    <Head note="From the 1.0 release">Recently added</Head><div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">{RELEASE.map((r) => { const x = r.kind === 'avatar' ? { ...r, id: avatarId(seeded(6, 0)) } : r; return <ItemCard key={x.kind + x.id} item={x} actions={<FavoriteButton item={x} name="this item" className="bg-white/80" />} />; })}</div>
+    <Head note="From the 1.0 release">Recently added</Head><div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">{RELEASE.map((x) => <ItemCard key={x.kind + x.id} item={x} actions={<FavoriteButton item={x} name="this item" className="bg-white/80" />} />)}</div>
     <Head note="Counted from real activity on this site">What people use</Head><div className="grid gap-x-8 gap-y-6 rounded-lg border border-line p-4 md:grid-cols-3">{([['Trending this week', 'trending', 'No copies or downloads in the last 7 days.'], ['Most downloaded', 'downloaded', 'Nothing has been downloaded yet.'], ['Popular', 'popular', 'No icons have been opened yet.']] as const).map(([t, k, e]) => <section key={k} aria-label={t}><h3 className="px-2 pb-2 text-sm font-medium">{t}</h3>{tiles(rank?.[k] ?? [], e)}</section>)}</div>
     <Head>Editor’s picks</Head><div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">{EDITOR.map((e) => <div key={e.id}><ItemCard item={e} actions={<FavoriteButton item={e} name="this item" className="bg-white/80" />} /><p className="hint mt-1">{e.why}</p></div>)}</div></>;
 }

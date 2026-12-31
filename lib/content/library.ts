@@ -1,0 +1,67 @@
+/** The component library: sections hold categories, categories hold components. `planned` is the target size of each category. */
+export interface Category { id: string; name: string; note: string; planned: number }
+export interface Section { id: string; name: string; categories: Category[] }
+export interface Entry { id: string; name: string; note: string; category: string; tags: string[]; wide?: boolean; height: number; isNew?: boolean; stage?: string }
+
+export const SECTIONS: Section[] = [
+  { id: 'foundations', name: 'Foundations', categories: [
+    { id: 'buttons', name: 'Buttons', note: 'Actions that show what they are doing.', planned: 24 },
+    { id: 'avatars', name: 'Avatars', note: 'People and agents, with presence and state.', planned: 18 },
+    { id: 'badges', name: 'Badges and tags', note: 'Short labels that carry status.', planned: 16 },
+    { id: 'forms', name: 'Forms and inputs', note: 'Fields, pickers and validation.', planned: 32 },
+    { id: 'navigation', name: 'Navigation', note: 'Menus, tabs and trees.', planned: 22 },
+    { id: 'overlays', name: 'Overlays and menus', note: 'Popovers, dialogs and sheets.', planned: 20 },
+    { id: 'feedback', name: 'Feedback and status', note: 'Toasts, banners and empty states.', planned: 18 },
+  ] },
+  { id: 'ai', name: 'AI and agents', categories: [
+    { id: 'composer', name: 'Prompt and composer', note: 'Where people ask and attach.', planned: 25 },
+    { id: 'chat', name: 'Chat and replies', note: 'Answers that arrive with their results.', planned: 30 },
+    { id: 'thinking', name: 'Thinking and progress', note: 'Show work while it happens.', planned: 20 },
+    { id: 'plans', name: 'Plans and tasks', note: 'Steps an agent takes, one by one.', planned: 24 },
+    { id: 'tools', name: 'Tool use', note: 'Calls, connectors and their output.', planned: 22 },
+    { id: 'approvals', name: 'Approvals', note: 'Moments where a person decides.', planned: 18 },
+    { id: 'files', name: 'Files and results', note: 'What the work produced.', planned: 20 },
+    { id: 'sources', name: 'Sources and citations', note: 'Where an answer came from.', planned: 16 },
+    { id: 'voice', name: 'Voice', note: 'Listening, speaking and waveforms.', planned: 14 },
+    { id: 'cost', name: 'Cost and context', note: 'Tokens, spend and limits.', planned: 16 },
+  ] },
+  { id: 'creative', name: 'Creative tools', categories: [
+    { id: 'inspector', name: 'Inspector and controls', note: 'Precise values, scrubbed by hand.', planned: 24 },
+    { id: 'canvas', name: 'Canvas and toolbars', note: 'Docks, tools and selection.', planned: 18 },
+    { id: 'timeline', name: 'Timeline and motion', note: 'Keyframes, tracks and playback.', planned: 14 },
+    { id: 'media', name: 'Media', note: 'Images, video and audio players.', planned: 20 },
+  ] },
+  { id: 'data', name: 'Data and charts', categories: [
+    { id: 'charts', name: 'Charts', note: 'Lines, bars, rings and maps.', planned: 40 },
+    { id: 'metrics', name: 'Metrics and KPIs', note: 'Numbers that explain themselves.', planned: 16 },
+    { id: 'tables', name: 'Tables and lists', note: 'Rows people can sort and act on.', planned: 14 },
+  ] },
+  { id: 'workspace', name: 'Workspace', categories: [
+    { id: 'teamwork', name: 'Teamwork', note: 'Comments, mentions and handoffs.', planned: 18 },
+    { id: 'calendar', name: 'Calendar and scheduling', note: 'Time, slots and reminders.', planned: 12 },
+    { id: 'notifications', name: 'Notifications', note: 'Inboxes and activity feeds.', planned: 12 },
+  ] },
+  { id: 'commerce', name: 'Commerce', categories: [
+    { id: 'pricing', name: 'Pricing and plans', note: 'Tiers, toggles and comparisons.', planned: 16 },
+    { id: 'checkout', name: 'Checkout and money', note: 'Carts, payments and invoices.', planned: 18 },
+  ] },
+  { id: 'marketing', name: 'Marketing', categories: [
+    { id: 'sections', name: 'Page sections', note: 'Heroes, features and footers.', planned: 30 },
+    { id: 'effects', name: 'Effects', note: 'Light, depth and motion for pages.', planned: 12 },
+  ] },
+];
+
+export const ENTRIES: Entry[] = [
+  { id: 'action-buttons', name: 'Action buttons', note: 'Buttons that show their work. Generate fills with progress, Delete asks twice, Send picks a time.', category: 'buttons', tags: ['Interactive', '9 variants'], height: 520, isNew: true },
+  { id: 'approval-card', name: 'Approval card', note: 'An agent asks before it spends. Hold to pay, letting go cancels, and undo stays open for five seconds.', category: 'approvals', tags: ['Interactive', 'Keyboard'], height: 560, isNew: true },
+  { id: 'thinking-trail', name: 'Thinking trail', note: 'Each step appears as the agent takes it, then folds away behind a cited answer.', category: 'thinking', tags: ['Interactive', 'Animated'], height: 560, isNew: true },
+  { id: 'prompt-composer', name: 'Prompt composer', note: 'Context as chips, Ask or Build mode, a model picker and dictation that types for you.', category: 'composer', tags: ['Interactive', 'Voice'], height: 440, isNew: true },
+  { id: 'usage-chart', name: 'Usage chart', note: 'Daily tokens you can scrub by hand, with the context window broken down underneath.', category: 'cost', tags: ['Interactive', 'Chart'], height: 560, isNew: true },
+  { id: 'avatar', name: 'Avatar', note: 'Tinted initials, team and bot marks from the icon set, presence, a group that spreads on hover and a speaking ring.', category: 'avatars', tags: ['Interactive', '2 shapes'], height: 600, isNew: true },
+  { id: 'agent-avatar', name: 'Agent avatar', note: 'One orb, five states. It slows down when resting and speeds up when it works.', category: 'avatars', tags: ['Interactive', 'Animated'], height: 440, isNew: true },
+];
+
+export const CATEGORIES = SECTIONS.flatMap((s) => s.categories.map((c) => ({ ...c, section: s.id })));
+export const PLANNED = CATEGORIES.reduce((n, c) => n + c.planned, 0);
+export const designedIn = (category: string) => ENTRIES.filter((e) => e.category === category);
+export const isEntry = (id: string) => ENTRIES.some((e) => e.id === id);

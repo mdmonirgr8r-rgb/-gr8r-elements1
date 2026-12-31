@@ -1,3 +1,3 @@
-import { Avatars } from '@/components/pages/avatars';
-export const metadata = { title: 'Avatars' };
-export default async function Page({ searchParams }: { searchParams: Promise<{ open?: string }> }) { return <Avatars open={(await searchParams).open ?? ''} />; }
+import { redirect } from 'next/navigation';
+/** Avatars now live in the component library. */
+export default function Page() { redirect('/components?c=avatars'); }
