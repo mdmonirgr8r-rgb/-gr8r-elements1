@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, ENTRIES, PLANNED, SECTIONS, designedIn, type Entry } from '@/lib/content/library';
+import { CATEGORIES, SHOWN, PLANNED, SECTIONS, designedIn, type Entry } from '@/lib/content/library';
 import { copyText } from '@/lib/export';
 import { DEMOS } from '../kit';
 import { FavoriteButton } from '../library/marks';
@@ -20,7 +20,7 @@ function Menu({ cat, setCat, q, setQ }: { cat: string; setCat: (c: string) => vo
   const row = (on: boolean) => `flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition-colors ${on ? 'bg-[#f1f1f2] font-medium text-ink' : 'text-[#3f3f46] hover:bg-[#f6f6f7]'}`;
   return <nav aria-label="Component categories" className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto pr-1 pb-8 lg:block">
     <label className="relative mb-3 block"><span className="sr-only">Find a component</span><span className="pointer-events-none absolute top-2.5 left-3 text-muted"><I n="search" size={15} /></span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find in ${PLANNED} components`} className="h-9 w-full rounded-xl border-0 bg-[#f4f4f5] pr-3 pl-9 text-[13px] outline-none placeholder:text-[#8e8e93] focus:bg-white focus:shadow-[0_0_0_1px_#e4e4e7,0_0_0_4px_rgb(254_55_11/.12)]" /></label>
-    <button className={row(!cat && !q)} aria-current={!cat && !q ? 'page' : undefined} onClick={() => { setCat(''); setQ(''); }}><I n="grid" size={16} /><span className="flex-1">All components</span><span className="text-xs text-muted tabular-nums">{ENTRIES.length}</span></button>
+    <button className={row(!cat && !q)} aria-current={!cat && !q ? 'page' : undefined} onClick={() => { setCat(''); setQ(''); }}><I n="grid" size={16} /><span className="flex-1">All components</span><span className="text-xs text-muted tabular-nums">{SHOWN.length}</span></button>
     {SECTIONS.map((s) => { const open = !shut[s.id]; return <div key={s.id} className="mt-5">
       <button className="flex h-7 w-full items-center gap-1 px-2.5 text-[12.5px] font-medium text-[#8e8e93] hover:text-ink" aria-expanded={open} onClick={() => setShut((x) => ({ ...x, [s.id]: open }))}><span className="flex-1 text-left">{s.name}</span><span className={`transition-transform duration-300 ${open ? '' : '-rotate-90'}`}><I n="chevron-down" size={13} /></span></button>
       {open && <div className="mt-0.5 grid gap-px">{s.categories.map((c) => { const d = designedIn(c.id).length; return <button key={c.id} className={row(cat === c.id)} aria-current={cat === c.id ? 'page' : undefined} onClick={() => { setCat(c.id); setQ(''); scrollTo({ top: 0, behavior: 'smooth' }); }}><Ring done={d} of={c.planned} /><span className={`flex-1 truncate ${d ? '' : 'text-[#8e8e93]'}`}>{c.name}</span><span className="text-xs text-[#a1a1aa] tabular-nums">{d ? <><b className="font-medium text-ink">{d}</b>/{c.planned}</> : c.planned}</span></button>; })}</div>}
@@ -52,7 +52,7 @@ export function Components() {
   const [cat, setCatRaw] = useState(''), [q, setQ] = useState('');
   useEffect(() => { const c = new URLSearchParams(location.search).get('c'); if (c && CATEGORIES.some((x) => x.id === c)) setCatRaw(c); }, []);
   const setCat = (c: string) => { setCatRaw(c); history.replaceState(null, '', c ? `/components?c=${c}` : '/components'); };
-  const hits = useMemo(() => { const t = q.trim().toLowerCase(); return t ? ENTRIES.filter((e) => [e.name, e.note, catOf(e.category).name, ...e.tags].join(' ').toLowerCase().includes(t)) : []; }, [q]);
+  const hits = useMemo(() => { const t = q.trim().toLowerCase(); return t ? SHOWN.filter((e) => [e.name, e.note, catOf(e.category).name, ...e.tags].join(' ').toLowerCase().includes(t)) : []; }, [q]);
   const c = cat ? catOf(cat) : null, list = c ? designedIn(c.id) : [];
   return <div className="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)] xl:gap-14">
     <Menu cat={cat} setCat={setCat} q={q} setQ={setQ} />
@@ -60,9 +60,9 @@ export function Components() {
       <select aria-label="Category" className="field mb-6 lg:hidden" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All components</option>{SECTIONS.map((s) => <optgroup key={s.id} label={s.name}>{s.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>)}</select>
       {q ? <><Head title={`Results for “${q}”`} note={`${hits.length} designed component${hits.length === 1 ? '' : 's'} match.`} />{hits.length ? <Grid items={hits} /> : <Empty />}</>
         : c ? <><Head eyebrow={SECTIONS.find((s) => s.categories.some((x) => x.id === c.id))!.name} title={c.name} note={`${c.note} ${list.length} of ${c.planned} designed.`} />{list.length ? <Grid items={list} /> : <Empty planned={c.planned} />}</>
-        : <><header className="pt-6 pb-14"><p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#f4f4f5] py-1 pr-3 pl-1.5 text-xs font-medium text-[#3f3f46]"><span className="rounded-full bg-accent px-2 py-0.5 text-[11px] text-white">Preview</span>First {ENTRIES.length} components, ready for review</p>
+        : <><header className="pt-6 pb-14"><p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#f4f4f5] py-1 pr-3 pl-1.5 text-xs font-medium text-[#3f3f46]"><span className="rounded-full bg-accent px-2 py-0.5 text-[11px] text-white">Preview</span>First {SHOWN.length} components, ready for review</p>
             <h1 className="max-w-[16ch] text-[44px] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[56px]">Interface parts for products that think.</h1>
-            <p className="mt-4 max-w-[52ch] text-[17px] leading-7 text-[#6e6e73]">Agents, creative tools and everyday apps, built on the Gr8r icon set. {ENTRIES.length} of {PLANNED} designed so far, and every one of them is live, so try it.</p></header>
+            <p className="mt-4 max-w-[52ch] text-[17px] leading-7 text-[#6e6e73]">Agents, creative tools and everyday apps, built on the Gr8r icon set. {SHOWN.length} of {PLANNED} designed so far, and every one of them is live, so try it.</p></header>
           {SECTIONS.map((s) => { const cats = s.categories.filter((x) => designedIn(x.id).length); return cats.length ? <section key={s.id} className="mb-20" aria-labelledby={`s-${s.id}`}><h2 id={`s-${s.id}`} className="mb-1 text-[12.5px] font-medium text-[#8e8e93]">{s.name}</h2>
             {cats.map((x) => <div key={x.id} className="mt-5 mb-12"><div className="mb-5 flex flex-wrap items-baseline gap-x-3"><h3 className="text-xl font-semibold tracking-[-0.02em]">{x.name}</h3><p className="text-sm text-muted">{x.note}</p><button className="ml-auto text-[13px] font-medium text-accent hover:underline" onClick={() => setCat(x.id)}>View all {x.planned}</button></div><Grid items={designedIn(x.id)} /></div>)}</section> : null; })}
           <Roadmap onPick={(x) => { setCat(x); scrollTo({ top: 0, behavior: 'smooth' }); }} /></>}

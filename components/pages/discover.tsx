@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CATEGORIES, GLYPH_MAP, GLYPHS, renderIcon, searchGlyphs, STYLE_INFO, STYLES, type StyleId } from '@gr8rstudio/core';
-import { CATEGORIES as LIB_CATS, ENTRIES } from '@/lib/content/library';
+import { CATEGORIES as LIB_CATS, SHOWN as ENTRIES } from '@/lib/content/library';
 import { CURATED, EDITOR, RELEASE, STAFF } from '@/lib/content/curated';
 import { ILLUSTRATIONS } from '@/lib/content/illustrations';
 import { MODELS } from '@/lib/content/models';

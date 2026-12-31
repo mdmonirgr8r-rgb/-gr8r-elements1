@@ -1,7 +1,7 @@
 /** The component library: sections hold categories, categories hold components. `planned` is the target size of each category. */
 export interface Category { id: string; name: string; note: string; planned: number }
 export interface Section { id: string; name: string; categories: Category[] }
-export interface Entry { id: string; name: string; note: string; category: string; tags: string[]; wide?: boolean; height: number; isNew?: boolean; stage?: string }
+export interface Entry { id: string; name: string; note: string; category: string; tags: string[]; wide?: boolean; height: number; isNew?: boolean; stage?: string; hidden?: boolean }
 
 export const SECTIONS: Section[] = [
   { id: 'foundations', name: 'Foundations', categories: [
@@ -18,6 +18,7 @@ export const SECTIONS: Section[] = [
     { id: 'chat', name: 'Chat and replies', note: 'Answers that arrive with their results.', planned: 30 },
     { id: 'thinking', name: 'Thinking and progress', note: 'Show work while it happens.', planned: 20 },
     { id: 'plans', name: 'Plans and tasks', note: 'Steps an agent takes, one by one.', planned: 24 },
+    { id: 'intent', name: 'Understanding', note: 'What the agent heard, before it acts.', planned: 14 },
     { id: 'tools', name: 'Tool use', note: 'Calls, connectors and their output.', planned: 22 },
     { id: 'approvals', name: 'Approvals', note: 'Moments where a person decides.', planned: 18 },
     { id: 'limits', name: 'Limits and autonomy', note: 'What an agent may do without asking.', planned: 20 },
@@ -30,6 +31,7 @@ export const SECTIONS: Section[] = [
     { id: 'inspector', name: 'Inspector and controls', note: 'Precise values, scrubbed by hand.', planned: 24 },
     { id: 'canvas', name: 'Canvas and toolbars', note: 'Docks, tools and selection.', planned: 18 },
     { id: 'timeline', name: 'Timeline and motion', note: 'Keyframes, tracks and playback.', planned: 14 },
+    { id: 'color', name: 'Color and type', note: 'Palettes, pairings and contrast.', planned: 16 },
     { id: 'media', name: 'Media', note: 'Images, video and audio players.', planned: 20 },
   ] },
   { id: 'data', name: 'Data and charts', categories: [
@@ -53,19 +55,25 @@ export const SECTIONS: Section[] = [
 ];
 
 export const ENTRIES: Entry[] = [
-  { id: 'spend-limit', name: 'Spending limit', note: 'Drag across last quarter\'s bills to set what an agent pays alone. The count below updates as you go.', category: 'limits', tags: ['Interactive', 'Keyboard'], height: 400, isNew: true },
-  { id: 'send-hours', name: 'Sending hours', note: 'Paint the hours an agent may send, or start from a preset.', category: 'limits', tags: ['Interactive', 'Drag to paint'], height: 400, isNew: true },
-  { id: 'review-chain', name: 'Review chain', note: 'Pick who checks each size of payment, and whether one or all of them must approve.', category: 'limits', tags: ['Interactive', 'Photo avatars'], height: 460, isNew: true },
-  { id: 'action-buttons', name: 'Action buttons', note: 'Buttons that show their work. Generate fills with progress, Delete asks twice, Send picks a time.', category: 'buttons', tags: ['Interactive', '9 variants'], height: 520, isNew: true },
-  { id: 'approval-card', name: 'Approval card', note: 'An agent asks before it spends. Hold to pay, letting go cancels, and undo stays open for five seconds.', category: 'approvals', tags: ['Interactive', 'Keyboard'], height: 560, isNew: true },
-  { id: 'thinking-trail', name: 'Thinking trail', note: 'Each step appears as the agent takes it, then folds away behind a cited answer.', category: 'thinking', tags: ['Interactive', 'Animated'], height: 560, isNew: true },
-  { id: 'prompt-composer', name: 'Prompt composer', note: 'Context as chips, Ask or Build mode, a model picker and dictation that types for you.', category: 'composer', tags: ['Interactive', 'Voice'], height: 440, isNew: true },
-  { id: 'usage-chart', name: 'Usage chart', note: 'Daily tokens you can scrub by hand, with the context window broken down underneath.', category: 'cost', tags: ['Interactive', 'Chart'], height: 560, isNew: true },
-  { id: 'avatar', name: 'Avatar', note: 'Photos with an initials fallback, presence, a group that spreads on hover, a speaking ring and a hover card.', category: 'avatars', tags: ['Interactive', '2 shapes'], height: 600, isNew: true },
-  { id: 'agent-avatar', name: 'Agent avatar', note: 'One orb, five states. It slows down when resting and speeds up when it works.', category: 'avatars', tags: ['Interactive', 'Animated'], height: 440, isNew: true },
+  { id: 'intent-readback', name: 'Intent readback', note: 'The agent reads your request back as facts. Hover a fact to find its words, change it and the sentence changes too.', category: 'intent', tags: ['Interactive'], height: 600, isNew: true },
+  { id: 'negotiation', name: 'Negotiation tracker', note: 'Offers and counteroffers move along one price line. The agent stops at your limit and hands you the decision.', category: 'checkout', tags: ['Interactive', 'Animated'], height: 600, isNew: true },
+  { id: 'time-ring', name: 'Team time ring', note: 'Each ring is one working day on a 24 hour clock. Turn the hand to see who is around, or let it find the best hour.', category: 'calendar', tags: ['Interactive', 'Photo avatars'], wide: true, height: 460, isNew: true },
+  { id: 'palette-maker', name: 'Palette maker', note: 'Pick a mood for five colors with contrast scores. Lock the ones you like, shuffle the rest and see them in use.', category: 'color', tags: ['Interactive', 'Copy as CSS'], height: 600, isNew: true },
+  { id: 'smart-crop', name: 'Smart crop', note: 'The subject is found once and every size crops around it. Drag the focus point to change what matters.', category: 'media', tags: ['Interactive', 'Keyboard'], height: 600, isNew: true },
+  { id: 'spend-limit', name: 'Spending limit', note: 'Drag across last quarter\'s bills to set what an agent pays alone. The count below updates as you go.', category: 'limits', tags: ['Interactive', 'Keyboard'], height: 400, isNew: false, hidden: true },
+  { id: 'send-hours', name: 'Sending hours', note: 'Paint the hours an agent may send, or start from a preset.', category: 'limits', tags: ['Interactive', 'Drag to paint'], height: 400, isNew: false, hidden: true },
+  { id: 'review-chain', name: 'Review chain', note: 'Pick who checks each size of payment, and whether one or all of them must approve.', category: 'limits', tags: ['Interactive', 'Photo avatars'], height: 460, isNew: false, hidden: true },
+  { id: 'action-buttons', name: 'Action buttons', note: 'Buttons that show their work. Generate fills with progress, Delete asks twice, Send picks a time.', category: 'buttons', tags: ['Interactive', '9 variants'], height: 520, isNew: false, hidden: true },
+  { id: 'approval-card', name: 'Approval card', note: 'An agent asks before it spends. Hold to pay, letting go cancels, and undo stays open for five seconds.', category: 'approvals', tags: ['Interactive', 'Keyboard'], height: 560, isNew: false, hidden: true },
+  { id: 'thinking-trail', name: 'Thinking trail', note: 'Each step appears as the agent takes it, then folds away behind a cited answer.', category: 'thinking', tags: ['Interactive', 'Animated'], height: 560, isNew: false, hidden: true },
+  { id: 'prompt-composer', name: 'Prompt composer', note: 'Context as chips, Ask or Build mode, a model picker and dictation that types for you.', category: 'composer', tags: ['Interactive', 'Voice'], height: 440, isNew: false, hidden: true },
+  { id: 'usage-chart', name: 'Usage chart', note: 'Daily tokens you can scrub by hand, with the context window broken down underneath.', category: 'cost', tags: ['Interactive', 'Chart'], height: 560, isNew: false, hidden: true },
+  { id: 'avatar', name: 'Avatar', note: 'Photos with an initials fallback, presence, a group that spreads on hover, a speaking ring and a hover card.', category: 'avatars', tags: ['Interactive', '2 shapes'], height: 600, isNew: false },
+  { id: 'agent-avatar', name: 'Agent avatar', note: 'One orb, five states. It slows down when resting and speeds up when it works.', category: 'avatars', tags: ['Interactive', 'Animated'], height: 440, isNew: false, hidden: true },
 ];
 
 export const CATEGORIES = SECTIONS.flatMap((s) => s.categories.map((c) => ({ ...c, section: s.id })));
 export const PLANNED = CATEGORIES.reduce((n, c) => n + c.planned, 0);
-export const designedIn = (category: string) => ENTRIES.filter((e) => e.category === category);
+export const SHOWN = ENTRIES.filter((e) => !e.hidden);
+export const designedIn = (category: string) => SHOWN.filter((e) => e.category === category);
 export const isEntry = (id: string) => ENTRIES.some((e) => e.id === id);
