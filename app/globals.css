@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* The Agentic Component Library brings its own names, all with g-, so it touches nothing else here. */
 @import '../packages/agentic/styles/gr8r.css';
+@import '../packages/agentic/styles/graphite.css';
 @theme {
   --font-sans: var(--font-geist-sans), Inter, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;

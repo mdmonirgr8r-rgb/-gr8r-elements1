@@ -1,6 +1,7 @@
 /** What is in the library. Props, dependencies, states and examples are not written here: scripts/registry.ts reads them from the code. */
 import { AGENTS } from './agents';
 import { CORE } from './core';
+import { GRAPHITE } from './graphite';
 import { NOTES as BASE, type Note } from './notes';
 import { MORE } from './notes-more';
 import { PRODUCT } from './product';
@@ -16,7 +17,7 @@ export interface Entry { id: string; name: string; category: Category; /** File 
 
 /* id | name | demo module | source | exports | description | other names | s, i or a | also found under | since */
 const KIND = { s: 'static', i: 'interactive', a: 'animated' } as const;
-const T = [AGENTS, PRODUCT, CORE];
+const T = [AGENTS, PRODUCT, CORE, GRAPHITE];
 export const entries: Entry[] = (Object.keys(CATEGORIES) as Category[]).flatMap((category) =>
   T.flatMap((t) => (t[category] ?? '').trim().split('\n').filter(Boolean)).map((l) => {
     const [id, name, module, source, ex, description, aliases = '', kind = 's', also = '', since = '1.0.0'] = l.split('|');

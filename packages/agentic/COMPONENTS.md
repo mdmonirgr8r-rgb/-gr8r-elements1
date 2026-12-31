@@ -1,6 +1,6 @@
 # Components
 
-310 components, version 3.0.0. This file is made by `npm run generate`.
+360 components, version 3.0.0. This file is made by `npm run generate`.
 
 ## Agent orchestration
 
@@ -71,6 +71,16 @@
 | [Agent Trail](/components/agent-trail) | Where an agent went, in order, and what it kept. | `AgentTrail` from `agent-records` | Default |
 | [Agent Tree](/components/agent-tree) | A run and the runs it started, with folding branches. | `AgentTree` from `agent-maps` | Default, One failed |
 | [Agent Workbench](/components/agent-workbench) | The conversation on one side, the work on the other. | `AgentWorkbench` from `agent-boards` | Default, Done |
+| [Agent status capsule](/components/graphite-status-capsule) | What one agent is doing right now. Pause it, resume it, run it again. | `StatusCapsule` from `graphite-agents` | Default |
+| [Agent roster](/components/graphite-agent-roster) | The team and their state. Pick an agent to see its current work. | `Roster` from `graphite-agents` | Default |
+| [Agent plan](/components/graphite-agent-plan) | The steps an agent will take. Open a step, skip the ones you do not need. | `Plan` from `graphite-agents` | Default |
+| [Handoff](/components/graphite-handoff) | One agent passes work to another with a note. Accept it or send it back. | `Handoff` from `graphite-agents` | Default |
+| [Agent board](/components/graphite-agent-board) | Work in three columns. Move a card from its menu. | `Board` from `graphite-agents` | Default |
+| [Agent queue](/components/graphite-agent-queue) | Jobs in the order they run. Reorder or remove them. | `Queue` from `graphite-agents` | Default |
+| [Agent switcher](/components/graphite-agent-switcher) | Choose who answers, with what each agent is good at. | `Switcher` from `graphite-agents` | Default |
+| [Run timeline](/components/graphite-run-timeline) | The last four runs as bars. Point at a part for its time. | `RunTimeline` from `graphite-agents` | Default |
+| [Agent heartbeat](/components/graphite-agent-heartbeat) | Live actions per minute. Pause the feed or switch the agent. | `Heartbeat` from `graphite-agents` | Default |
+| [Agent org chart](/components/graphite-agent-org-chart) | A lead and its team. Fold the team, pick an agent to see its day. | `OrgChart` from `graphite-agents` | Default |
 
 ## Conversation
 
@@ -105,6 +115,16 @@
 | [Away Summary](/components/away-summary) | What happened while you were gone, with what needs you first. | `AwaySummary` from `ai-answer` | Default |
 | [Prompt History](/components/prompt-history) | What you asked before, to search, pin and use again. | `PromptHistory` from `ai-answer` | Default, Empty |
 | [Prompt Library](/components/prompt-library) | Prompts to start from, with fields for the open words. | `PromptLibrary` from `ai-answer` | Default |
+| [Composer](/components/graphite-composer) | Ask with files attached. Remove a file, add one, pick the mode, send. | `Composer` from `graphite-conversation` | Default |
+| [Thinking state](/components/graphite-thinking-state) | What the agent does while you wait, with a live timer. Fold it when done. | `ThinkingState` from `graphite-conversation` | Default |
+| [AI answer](/components/graphite-ai-answer) | Citations sit in the text. Point at one to read its source, then rate the answer. | `Answer` from `graphite-conversation` | Default |
+| [Follow-up questions](/components/graphite-follow-ups) | Pick a question and it is asked. The list makes room for new ones. | `FollowUps` from `graphite-conversation` | Default |
+| [Message actions](/components/graphite-message-actions) | Copy, retry and rate. A bad rating asks what went wrong. | `MessageActions` from `graphite-conversation` | Default |
+| [Context meter](/components/graphite-context-meter) | How much the model can still read. Add or remove files and watch the room change. | `ContextMeter` from `graphite-conversation` | Default |
+| [Voice session](/components/graphite-voice-session) | The level of your voice while the agent listens. Mute, type or stop. | `Voice` from `graphite-conversation` | Default |
+| [Chat thread](/components/graphite-chat-thread) | A short thread with a typing state. Reply and the agent answers. | `Thread` from `graphite-conversation` | Default |
+| [Code answer](/components/graphite-code-answer) | Code in three languages. Switch tabs and copy the one you need. | `CodeAnswer` from `graphite-conversation` | Default |
+| [Reasoning](/components/graphite-reasoning) | A folded line that says how long the agent thought. Open it to read why. | `Reasoning` from `graphite-conversation` | Default |
 
 ## Human in the loop
 
@@ -129,6 +149,16 @@
 | [Review Center](/components/review-center) | Everything that waits for a review, beside the thing itself. | `ReviewCenter` from `human-gates` | Default, Without checks |
 | [Smart Recommendation](/components/smart-recommendation) | One suggestion with its reason and its effect in numbers. | `SmartRecommendation` from `human-gates` | Default |
 | [Autonomy Dial](/components/autonomy-dial) | How much an agent may do without asking. | `AutonomyDial` from `human-gates` | Default, Only suggests, Full freedom |
+| [Approval card](/components/graphite-ask-approval) | The agent asks before it acts, with the facts it will act on. Edit the subject, send or reject. | `ApprovalCard` from `graphite-approvals` | Default |
+| [Pay approval](/components/graphite-pay-approval) | The agent held back one invoice. See why, include or skip each one, then hold to pay. | `PayApproval` from `graphite-approvals` | Default |
+| [Change review](/components/graphite-change-review) | Accept or undo each edit the agent made to your text. | `ChangeReview` from `graphite-approvals` | Default |
+| [Clarify](/components/graphite-clarify) | The agent is unsure and offers its readings. Pick one or write your own. | `Clarify` from `graphite-approvals` | Default |
+| [Permission request](/components/graphite-permission-request) | A tool wants access. Pick the scopes, then allow once, always, or deny. | `Permission` from `graphite-approvals` | Default |
+| [Claim check](/components/graphite-claim-check) | Tick the claims you checked before the report goes out. | `ClaimCheck` from `graphite-approvals` | Default |
+| [Undo bar](/components/graphite-undo-bar) | The agent acted. You have ten seconds to take it back. | `UndoBar` from `graphite-approvals` | Default |
+| [Spend cap](/components/graphite-spend-cap) | How much the agent may spend alone. Above the line it asks you. | `SpendCap` from `graphite-approvals` | Default |
+| [Escalation](/components/graphite-escalation) | The agent hands a case to a person. Pick who takes it. | `Escalation` from `graphite-approvals` | Default |
+| [Sign-off chain](/components/graphite-signoff-chain) | Each person signs in turn. Sign your step and the next one is asked. | `Signoff` from `graphite-approvals` | Default |
 
 ## Reasoning and decisions
 
@@ -278,6 +308,16 @@
 | [Token Forecast](/components/token-forecast) | Whether it lasts until the end of the month, with a range. | `TokenForecast` from `analytics-more` | Default, Used up early |
 | [Trend Chart](/components/trend-chart) | One line with its direction and the days that stand out. | `TrendChart` from `analytics-more` | Default, Less is better |
 | [Usage Meter](/components/usage-meter) | What a plan includes and how much of it is used. | `UsageMeter` from `analytics-more` | Default, Used up, Plenty left |
+| [KPI card](/components/graphite-kpi-card) | One number with its trend. Switch the period and point at the line. | `Kpi` from `graphite-analytics` | Default |
+| [Token mix](/components/graphite-token-mix) | What went in and what came out. Hide a kind from the legend to see the rest. | `TokenMix` from `graphite-analytics` | Default |
+| [Dotted bars](/components/graphite-dot-bars) | Cash left each quarter as dotted bars. Pick a bar to compare it with the one before. | `DotBars` from `graphite-analytics` | Default |
+| [Cost by model](/components/graphite-cost-by-model) | Spend per model as bars. Sort by cost or calls, open a row for the unit cost. | `CostByModel` from `graphite-analytics` | Default |
+| [Latency histogram](/components/graphite-latency) | How long answers took. Point at a bin, drag the target. | `Latency` from `graphite-analytics` | Default |
+| [Activity heatmap](/components/graphite-heatmap) | Runs by day and hour. Point at a cell for its count. | `Heatmap` from `graphite-analytics` | Default |
+| [Outcome ring](/components/graphite-outcome-ring) | How runs ended. Pick a slice or a row to see its share. | `OutcomeRing` from `graphite-analytics` | Default |
+| [Funnel](/components/graphite-funnel) | How many requests made it through each step, and where they dropped. | `Funnel` from `graphite-analytics` | Default |
+| [Agent leaderboard](/components/graphite-leaderboard) | Agents ranked by a metric. Switch the metric and the order moves. | `Leaderboard` from `graphite-analytics` | Default |
+| [Cache gauge](/components/graphite-cache-gauge) | Share of requests answered from the cache. Switch the range to compare. | `CacheGauge` from `graphite-analytics` | Default |
 
 ## Core UI
 
@@ -358,6 +398,16 @@
 | [Tree View](/components/tree-view) | Things inside things: folders, scopes, categories. | `TreeView` from `tree-view` | Default, Closed |
 | [App Shell](/components/app-shell) | The frame of an app in four forms: flat, floating, inset and island. | `AppShell` from `app-shell` | Default, Floating, Inset, Island |
 | [Settings Section](/components/settings-section) | One topic of a settings page, with its words beside its controls. | `SettingsSection, SettingRow` from `app-shell` | Default, Cannot be undone |
+| [Pill button](/components/graphite-pill-button) | The main action with round ends, a lit edge and a soft lift on hover. Click it to see the working state. | `PillButton` from `graphite-buttons` | Default |
+| [Soft pill](/components/graphite-soft-pill) | A white pill for second actions, with layered shadows in three sizes. | `SoftPill` from `graphite-buttons` | Default |
+| [Icon pills](/components/graphite-icon-pills) | Round icon buttons for a composer. Each one names itself on hover and focus. | `IconPills` from `graphite-buttons` | Default |
+| [Split pill](/components/graphite-split-pill) | The main action plus a menu of other ways to run it. The choice sticks. | `SplitPill` from `graphite-buttons` | Default |
+| [Toggle pill](/components/graphite-toggle-pill) | Follow and unfollow, with the label swapping in place. | `TogglePill` from `graphite-buttons` | Default |
+| [Count pill](/components/graphite-count-pill) | Approve one at a time. The badge counts what is left. | `CountPill` from `graphite-buttons` | Default |
+| [Hold pill](/components/graphite-hold-pill) | For actions that cannot be undone. Hold for one second to confirm. | `HoldPill` from `graphite-buttons` | Default |
+| [Copy pill](/components/graphite-copy-pill) | Copies a value and confirms in place. | `CopyPill` from `graphite-buttons` | Default |
+| [Mode pill](/components/graphite-mode-pill) | A segmented choice that changes what the main button does. | `ModePill` from `graphite-buttons` | Default |
+| [Suggestion pills](/components/graphite-suggestion-pills) | Follow-up questions that fill the box when picked. | `SuggestionPills` from `graphite-buttons` | Default |
 
 ## Security and trust
 
